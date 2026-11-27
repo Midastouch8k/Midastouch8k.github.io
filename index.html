@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Michael Tucker — Web Developer</title>
+  <meta name="description" content="Portfolio of Michael Tucker, an aspiring front-end web developer building clean, functional web apps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Animated background -->
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="grid"></span>
+  </div>
+
+  <!-- Photo layers blended into the background -->
+  <div class="hero-art" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="logo" href="#top"><span class="logo-mark">MT</span> Michael Tucker</a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact" class="nav-cta">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero container" id="top">
+      <p class="eyebrow reveal"><span class="pulse"></span> Open to junior front-end roles</p>
+      <h1 class="reveal">Hi, I'm Michael.<br>I build <span class="gradient-text" id="typed">clean websites</span><span class="caret">|</span></h1>
+      <p class="lead reveal">Aspiring web developer with a foundation in HTML, CSS, JavaScript and Python, pairing readable code and thoughtful design with a modern AI-assisted workflow.</p>
+      <div class="cta-row reveal">
+        <a class="button" href="#projects">View my projects</a>
+        <a class="button button-ghost" href="#contact">Get in touch</a>
+      </div>
+      <div class="stats reveal">
+        <div><strong data-count="4">0</strong><span>Projects built</span></div>
+        <div><strong data-count="4">0</strong><span>Languages &amp; frameworks</span></div>
+        <div><strong data-count="2">0</strong><span>Live demos</span></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="container section">
+      <h2 class="section-title reveal"><span>01</span> About</h2>
+      <div class="about-grid">
+        <div class="reveal">
+          <p>I'm an aspiring web developer who builds clean, functional websites and brings a modern, AI&#8209;driven workflow to the process. I have a solid foundation in HTML and CSS and am expanding into JavaScript, and I'm experienced in using AI tools to create visuals, generate and refine code, and speed up development without sacrificing quality.</p>
+          <p>I pair that efficiency with a focus on readable code, thoughtful design, and the user experience. I'm looking for a junior web developer role where I can contribute to a team, keep growing my skills, and help build products people enjoy using.</p>
+        </div>
+        <figure class="photo-card reveal">
+          <img src="images/hero.jpg" alt="Desk setup with a monitor and laptop showing code" loading="lazy">
+          <span class="chip chip-1">HTML &amp; CSS</span>
+          <span class="chip chip-2">JavaScript</span>
+          <span class="chip chip-3">Python</span>
+        </figure>
+        <aside class="glass reveal edu">
+          <h3>Education</h3>
+          <h4>Georgia Southern University</h4>
+          <ul class="checklist">
+            <li>Webpage Development</li>
+            <li>Advanced Business Applications</li>
+            <li>Business Programming</li>
+            <li>Intro to Information Technology</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" class="container section">
+      <h2 class="section-title reveal"><span>02</span> Skills</h2>
+      <div class="skill-grid">
+        <div class="glass skill reveal"><h3>Web</h3><p>HTML &amp; CSS</p></div>
+        <div class="glass skill reveal"><h3>Programming</h3><p>Python &amp; JavaScript</p></div>
+        <div class="glass skill reveal"><h3>Tools</h3><p>Visual Studio Code, GitHub</p></div>
+        <div class="glass skill reveal"><h3>Data</h3><p>Data management and analysis with Excel and Access</p></div>
+        <div class="glass skill reveal"><h3>IT &amp; Business</h3><p>Core information technology and business concepts</p></div>
+        <div class="glass skill reveal"><h3>Artificial Intelligence</h3><p>AI-assisted code and visual creations</p></div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="container section">
+      <h2 class="section-title reveal"><span>03</span> Projects</h2>
+      <div class="project-grid">
+
+        <article class="project-card glass reveal">
+          <div class="thumb"><img src="images/projects/weather.png" alt="Michael's Weather Studio dashboard showing current conditions and a 24-hour forecast" loading="lazy"></div>
+          <div class="card-body">
+            <h3>Michael's Weather Studio</h3>
+            <p>A responsive weather dashboard with location search, hourly and 7-day forecasts, air quality, UV, offline caching, and themes that adapt to current conditions. Uses live Open-Meteo data.</p>
+            <p class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></p>
+            <p class="links">
+              <a href="https://midastouch8k.github.io/michaels-weather-studio/">Live demo &rarr;</a>
+              <a href="https://github.com/Midastouch8k/michaels-weather-studio">GitHub</a>
+            </p>
+          </div>
+        </article>
+
+        <article class="project-card glass reveal">
+          <div class="thumb"><img src="images/projects/ims.png" alt="Inventory and Order Management System sign-in screen" loading="lazy"></div>
+          <div class="card-body">
+            <h3>Inventory &amp; Order Management System</h3>
+            <p>A full-stack app with JWT authentication, role-based access control, stock audit trails, and a browser dashboard.</p>
+            <p class="tags"><span>Python</span><span>FastAPI</span><span>SQLite</span></p>
+            <p class="links"><a href="https://ims-project-8zqy.onrender.com">Live demo &rarr;</a></p>
+          </div>
+        </article>
+
+        <article class="project-card glass reveal">
+          <div class="thumb thumb-placeholder" data-label="Invoice Import"><img src="images/projects/invoice.png" alt="Franchise Invoice Import and Ledger portal" loading="lazy" onerror="this.remove()"></div>
+          <div class="card-body">
+            <h3>Franchise Invoice Import &amp; Ledger</h3>
+            <p>A multi-tenant accounts payable portal for CSV invoice staging, deduplication, and ledger management, with location-scoped roles.</p>
+            <p class="tags"><span>React</span><span>Express</span><span>Prisma</span><span>PostgreSQL</span></p>
+            <p class="links"><a href="https://github.com/Midastouch8k/invoice-import">GitHub &rarr;</a></p>
+          </div>
+        </article>
+
+        <article class="project-card glass reveal">
+          <div class="thumb thumb-placeholder" data-label="AgencyOS"><img src="images/projects/agencyos.png" alt="AgencyOS staffing operations landing page" loading="lazy" onerror="this.remove()"></div>
+          <div class="card-body">
+            <h3>AgencyOS</h3>
+            <p>A staffing operations and employee lifecycle app with expense tracking and approval workflows, backed by SQLite or PostgreSQL.</p>
+            <p class="tags"><span>Node.js</span><span>SQLite</span><span>PostgreSQL</span></p>
+            <p class="links"><a href="https://github.com/Midastouch8k/agencyos-erp">GitHub &rarr;</a></p>
+            <p class="links"><a href="https://github.com/Midastouch8k/agencyos-erp">GitHub &rarr;</a></p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="container section">
+      <div class="contact glass reveal">
+        <h2>Let's work together</h2>
+        <p>I'm looking for a junior web developer role. If you have an opening or just want to say hi, my inbox is open.</p>
+        <div class="cta-row">
+          <a class="button" href="mailto:ben800x@gmail.com">Email me</a>
+          <a class="button button-ghost" href="https://github.com/Midastouch8k">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>&copy; 2026 Michael Tucker. Built with HTML, CSS, and Artificial Intelligence</p>
+    <p><a href="#top">Back to top &uarr;</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
