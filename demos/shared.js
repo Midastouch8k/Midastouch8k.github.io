@@ -98,7 +98,7 @@
     announce,
     keepFocus,
     prompt: (title, label, ok, o) => open({ title, body: o && o.body, input: label, ok: ok || "Send", danger: false, optional: !!(o && o.optional) }),
-    reason: (title, label, o) => open({ title, input: label || "Reason (required)", ok: "Reject", danger: true, optional: !!(o && o.optional) }),
+    reason: (title, label, o) => open({ title, input: label || "Reason (required)", ok: (o && o.ok) || "Reject", danger: true, optional: !!(o && o.optional) }),
     confirm: (title, body, ok) => open({ title, body, ok: ok || "Confirm" }),
   };
 })();

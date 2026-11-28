@@ -575,7 +575,7 @@ async function rescue(rid){
 $("#pane").addEventListener("click",async e=>{
  const ck=e.target.closest("button[data-chk]");if(ck){const r=S.routes.find(x=>x.id===ck.dataset.chk);if(r&&r.state==="running"){const d=drv(r.driver);S.exc.push({id:++S.seq,t:"Manager check-in",route:r.id,note:`Checked in with ${d.name}: ${r.done+r.failed}/${r.stops} stops attempted, ${r.fl.length} failed parcel${r.fl.length===1?"":"s"} held`,st:"resolved",at:fmt(S.sim)});save();say(true,`You checked in with ${d.name} on ${r.id}. Logged in Exceptions.`);draw()}return}
  const rs=e.target.closest("button[data-rescue]");if(rs){await rescue(rs.dataset.rescue);return}
- const rt=e.target.closest("button[data-ret]");if(rt){const r=S.routes.find(x=>x.id===rt.dataset.ret);if(r&&r.state==="complete"&&!r.retIn&&retCount(r)>0){r.retIn=true;save();say(true,`${r.id}: ${retCount(r)} returned parcels checked in at the station.`);draw()}return}
+ const rt=e.target.closest("button[data-ret]");if(rt){const r=S.routes.find(x=>x.id===rt.dataset.ret);if(r&&r.state==="complete"&&!r.retIn&&retCount(r)>0){r.retIn=true;save();say(true,`${r.id}: ${retCount(r)} returned parcel${retCount(r)===1?"":"s"} checked in at the station.`);draw()}return}
  const r=e.target.closest("button[data-r]");if(r){const x=S.exc.find(q=>q.id===+r.dataset.r);if(x){x.st="resolved";save();draw()}return}
  if(e.target.id==="eadd"){const n=$("#en").value.trim();if(!n){say(false,"Add a short note describing the exception.");return}S.exc.push({id:++S.seq,t:$("#et").value,route:$("#er").value,note:n,st:"open",at:fmt(S.sim)});save();say(true,"Exception logged.");draw()}
 });
