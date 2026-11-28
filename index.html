@@ -4,14 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Michael Tucker — Web Developer</title>
-  <meta name="description" content="Portfolio of Michael Tucker, an aspiring front-end web developer building clean, functional web apps.">
+  <meta name="description" content="Portfolio of Michael Tucker, an aspiring web developer building clean, functional web apps. Five projects with interactive demos.">
+  <meta property="og:title" content="Michael Tucker — Web Developer">
+  <meta property="og:description" content="Five projects with interactive demos: weather dashboard, inventory system, invoice ledger, staffing operations platform, and a delivery dispatch dashboard with a driver phone view.">
+  <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2d55'/%3E%3Cstop offset='.55' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-size='14' font-weight='800' text-anchor='middle' fill='white'%3EMT%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0a0b10">
+  <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
 </head>
 
 <body>
+  <a class="skip-link" href="#about">Skip to content</a>
   <!-- Animated background -->
   <div class="bg" aria-hidden="true">
     <span class="orb orb-1"></span>
@@ -38,17 +45,17 @@
   <main>
     <!-- Hero -->
     <section class="hero container" id="top">
-      <p class="eyebrow reveal"><span class="pulse"></span> Open to junior front-end roles</p>
-      <h1 class="reveal">Hi, I'm Michael.<br>I build <span class="gradient-text" id="typed">clean websites</span><span class="caret">|</span></h1>
+      <p class="eyebrow reveal"><span class="pulse"></span> Open to internships &amp; junior developer roles</p>
+      <h1 class="reveal">Hi, I'm Michael.<br>I build <span class="gradient-text" id="typed">clean websites</span><span class="caret" aria-hidden="true">|</span></h1>
       <p class="lead reveal">Aspiring web developer with a foundation in HTML, CSS, JavaScript and Python, pairing readable code and thoughtful design with a modern AI-assisted workflow.</p>
       <div class="cta-row reveal">
         <a class="button" href="#projects">View my projects</a>
         <a class="button button-ghost" href="#contact">Get in touch</a>
       </div>
       <div class="stats reveal">
-        <div><strong data-count="4">0</strong><span>Projects built</span></div>
-        <div><strong data-count="4">0</strong><span>Languages &amp; frameworks</span></div>
-        <div><strong data-count="2">0</strong><span>Live demos</span></div>
+        <div><strong data-count="5">5</strong><span>Projects built</span></div>
+        <div><strong data-count="4">4</strong><span>Languages</span></div>
+        <div><strong data-count="5">5</strong><span>Interactive demos</span></div>
       </div>
     </section>
 
@@ -97,6 +104,17 @@
       <h2 class="section-title reveal"><span>03</span> Projects</h2>
       <div class="project-grid">
 
+        <article class="project-card featured glass reveal">
+          <div class="thumb"><img src="images/projects/dispatch.png" alt="Dispatch and Route Dashboard showing live route progress with photo and scan compliance, parcels at risk, and routes flagged as needing help" loading="lazy"></div>
+          <div class="card-body">
+            <span class="badge">Featured project</span>
+            <h3>Dispatch &amp; Route Dashboard</h3>
+            <p>A last-mile delivery operations concept with a manager dashboard and a driver phone view (route offers, a deliveries list, parcel search), for drivers who use their own vehicles. Managers draw route boundaries and send routes; drivers accept, scan parcels onto them, load their vehicle, and pass a spot-scan at the station door before they leave. Each delivery needs a scan and three photos, and routes are paced against the shift clock with projected finish times and photo and scan compliance that feed a driver scorecard. A manager can check in with a struggling driver or send a helper to take over stops, and failed parcels are retried or returned to the station. A browser simulation with made-up data.</p>
+            <p class="tags"><span>JavaScript</span><span>HTML</span><span>CSS</span></p>
+            <p class="links"><a href="demos/dispatch-dashboard/index.html">Browser demo &rarr;</a></p>
+          </div>
+        </article>
+
         <article class="project-card glass reveal">
           <div class="thumb"><img src="images/projects/weather.png" alt="Michael's Weather Studio dashboard showing current conditions and a 24-hour forecast" loading="lazy"></div>
           <div class="card-body">
@@ -114,7 +132,7 @@
           <div class="thumb"><img src="images/projects/ims.png" alt="Inventory and Order Management System sign-in screen" loading="lazy"></div>
           <div class="card-body">
             <h3>Inventory &amp; Order Management System</h3>
-            <p>A full-stack app with JWT authentication, role-based access control, stock audit trails, and a browser dashboard.</p>
+            <p>A full-stack app with JWT authentication, role-based access control, stock audit trails, and a browser dashboard. Hosted on Render.</p>
             <p class="tags"><span>Python</span><span>FastAPI</span><span>SQLite</span></p>
             <p class="links"><a href="https://ims-project-8zqy.onrender.com">Live demo &rarr;</a></p>
           </div>
@@ -126,7 +144,10 @@
             <h3>Franchise Invoice Import &amp; Ledger</h3>
             <p>A multi-tenant accounts payable portal for CSV invoice staging, deduplication, and ledger management, with location-scoped roles.</p>
             <p class="tags"><span>React</span><span>Express</span><span>Prisma</span><span>PostgreSQL</span></p>
-            <p class="links"><a href="https://github.com/Midastouch8k/invoice-import">GitHub &rarr;</a></p>
+            <p class="links">
+              <a href="demos/invoice-import/index.html">Browser demo &rarr;</a>
+              <a href="https://github.com/Midastouch8k/invoice-import">GitHub</a>
+            </p>
           </div>
         </article>
 
@@ -134,9 +155,12 @@
           <div class="thumb thumb-placeholder" data-label="AgencyOS"><img src="images/projects/agencyos.png" alt="AgencyOS staffing operations landing page" loading="lazy" onerror="this.remove()"></div>
           <div class="card-body">
             <h3>AgencyOS</h3>
-            <p>A staffing operations and employee lifecycle app with expense tracking and approval workflows, backed by SQLite or PostgreSQL.</p>
+            <p>A staffing operations and employee lifecycle app: candidate pipeline, client placements, timesheets, leave and approvals, with expenses as an optional ERPNext-backed module. Runs on SQLite or PostgreSQL. The demo is a browser simulation.</p>
             <p class="tags"><span>Node.js</span><span>SQLite</span><span>PostgreSQL</span></p>
-            <p class="links"><a href="https://github.com/Midastouch8k/agencyos-erp">GitHub &rarr;</a></p>
+            <p class="links">
+              <a href="demos/agencyos/index.html">Browser demo &rarr;</a>
+              <a href="https://github.com/Midastouch8k/agencyos-erp">GitHub</a>
+            </p>
           </div>
         </article>
 
@@ -147,7 +171,7 @@
     <section id="contact" class="container section">
       <div class="contact glass reveal">
         <h2>Let's work together</h2>
-        <p>I'm looking for a junior web developer role. If you have an opening or just want to say hi, my inbox is open.</p>
+        <p>I'm looking for an internship or junior web developer role. If you have an opening or just want to say hi, my inbox is open.</p>
         <div class="cta-row">
           <a class="button" href="mailto:ben800x@gmail.com">Email me</a>
           <a class="button button-ghost" href="https://github.com/Midastouch8k">GitHub</a>

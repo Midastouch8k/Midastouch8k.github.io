@@ -1,0 +1,59 @@
+/* Shared polish for the portfolio demos. Additive only: each page defines its own tokens. */
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -0.003em; }
+::selection { background: color-mix(in srgb, var(--brand, #2563eb) 22%, transparent); }
+
+/* Keyboard focus that is always visible */
+:focus-visible { outline: 2px solid var(--brand, #2563eb); outline-offset: 2px; border-radius: 6px; }
+select:focus-visible, input:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--brand, #2563eb); }
+
+/* Controls */
+.btn { transition: background-color .15s, box-shadow .15s, transform .08s, border-color .15s; box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+.btn:hover:not(:disabled) { box-shadow: 0 2px 6px rgba(16, 24, 40, .16); }
+.btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.btn.ghost { box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+select, input, textarea { transition: border-color .15s, box-shadow .15s; }
+/* Form-control borders need 3:1 against the white surface (WCAG 1.4.11). #7f8ea3 on #fff = 3.33:1 */
+select, input:not([type=file]):not([type=checkbox]), textarea { border-color: #7f8ea3; }
+select:hover:not(:disabled), input:hover, textarea:hover { border-color: #5b6678; }
+.pill { letter-spacing: .01em; }
+
+/* Surfaces */
+.card, .stat { box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .04); }
+.tw { background: #fff; }
+tbody tr { transition: background-color .12s; }
+tbody tr:hover td { background: #f1f5f9 !important; }
+th { font-weight: 700; }
+.msg, .okmsg, .err, .alert, .note { line-height: 1.45; }
+.empty { text-align: center; padding: 1.4rem .5rem; }
+
+/* Native dialog (replaces prompt/confirm) */
+dialog.ui-dialog { margin: auto; max-height: calc(100vh - 2rem); overflow: auto; border: 0; border-radius: 14px; padding: 0; width: min(440px, calc(100vw - 2rem)); color: var(--ink, #101828); background: #fff; box-shadow: 0 24px 64px rgba(2, 6, 23, .35); }
+dialog.ui-dialog::backdrop { background: rgba(2, 6, 23, .55); backdrop-filter: blur(2px); }
+dialog.ui-dialog form { padding: 1.25rem 1.35rem 1.1rem; }
+dialog.ui-dialog h2 { font-size: 1.08rem; margin-bottom: .4rem; }
+dialog.ui-dialog p { color: var(--muted, #5b6678); font-size: .9rem; margin-bottom: .8rem; }
+dialog.ui-dialog label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted, #5b6678); margin: .6rem 0 .25rem; }
+dialog.ui-dialog textarea { width: 100%; resize: vertical; min-height: 84px; font: inherit; }
+dialog.ui-dialog .ui-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+
+/* Focus ring must stay visible on the dark bars (brand colours measured 2.8–2.9:1 there; white is 17.9:1) */
+.banner :focus-visible, aside :focus-visible, header.top :focus-visible { outline-color: #fff; }
+/* Status colours that pass 3:1 against their tracks / white text on badges that pass 4.5:1 */
+.bar.ok i { background: #15803d; }
+.bar.warn i { background: #b45309; }
+nav.tabs .badge { background: #b91c1c; }
+/* Selected state must not rely on tint alone (WCAG 1.4.1) */
+.chk .seg button.on { font-weight: 800; }
+.chk .seg button.p.on::before { content: "\2713\00a0"; }
+.chk .seg button.f.on::before { content: "\2715\00a0"; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  .banner, nav.tabs, dialog { display: none !important; }
+  body { background: #fff; }
+}

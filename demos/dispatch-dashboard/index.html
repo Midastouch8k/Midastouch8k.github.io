@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispatch &amp; Route Dashboard — Live Demo</title>
+<meta name="description" content="Interactive last-mile dispatch concept with a manager dashboard and a driver phone view: route boundaries, driver sorting, door spot-scan, three-photo proof of delivery, scan and photo compliance, live routes, and returns.">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#f3f5f9;--card:#fff;--ink:#101828;--muted:#5b6678;--line:#d8dee8;--brand:#2563eb;--brand-d:#1d4ed8;--ok:#166534;--okbg:#dcfce7;--warn:#92400e;--warnbg:#fef3c7;--bad:#991b1b;--badbg:#fee2e2;--nav:#0f172a}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  button,select,input,textarea{font:inherit}
+  .banner{background:#020617;color:#cbd5e1;font-size:.8rem;padding:.45rem 1rem;display:flex;gap:.75rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .banner button{background:transparent;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:.2rem .6rem;cursor:pointer}
+  header.top{background:var(--nav);color:#fff;padding:.8rem 1.25rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  header.top h1{font-size:1.05rem}
+  .clock{display:flex;align-items:center;gap:.7rem;font-variant-numeric:tabular-nums}
+  .clock b{font-size:1.25rem;background:#1e293b;border-radius:8px;padding:.15rem .6rem}
+  .btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:.5rem .9rem;font-weight:600;cursor:pointer}.btn:hover{background:var(--brand-d)}.btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:#f6f8fb}
+  .btn.danger{background:#dc2626}.btn.sm{padding:.28rem .6rem;font-size:.82rem}
+  .btn.dark{background:#1e293b;border:1px solid #334155}
+  .pill{display:inline-block;border-radius:999px;padding:.08rem .6rem;font-size:.72rem;font-weight:700;border:1px solid transparent;white-space:nowrap}
+  .pill.ok{background:var(--okbg);color:var(--ok);border-color:#86efac}.pill.warn{background:var(--warnbg);color:var(--warn);border-color:#fcd34d}.pill.bad{background:var(--badbg);color:var(--bad);border-color:#fca5a5}.pill.info{background:#dbeafe;color:#1e40af;border-color:#93c5fd}.pill.gray{background:#eef1f5;color:#475467;border-color:var(--line)}
+  main{max-width:1180px;margin:0 auto;padding:1.1rem}
+  nav.tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+  nav.tabs button{background:transparent;border:1px solid transparent;border-radius:8px;padding:.45rem .85rem;cursor:pointer;color:var(--muted);font-weight:600}
+  nav.tabs button.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+  nav.tabs .badge{background:#ef4444;color:#fff;border-radius:999px;font-size:.7rem;padding:0 .4rem;margin-left:.3rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem}
+  .card h2{font-size:1.02rem}.sub{color:var(--muted);font-size:.86rem;margin:.1rem 0 .8rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}.stat b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:.78rem}
+  .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:.87rem}th,td{border-bottom:1px solid var(--line);padding:.5rem .65rem;text-align:left;white-space:nowrap;vertical-align:middle}
+  th{background:#f3f5f9;font-size:.74rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}tr:last-child td{border-bottom:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  select,input,textarea{border:1px solid var(--line);border-radius:8px;padding:.35rem .5rem;background:#fff;color:var(--ink);max-width:100%}
+  select:disabled{background:#f1f3f7;color:#98a2b3}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+  .bar{height:9px;border-radius:99px;background:#e5e9f0;overflow:hidden;min-width:120px;position:relative}.bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .5s}
+  .bar.ok i{background:#16a34a}.bar.warn i{background:#f59e0b}.bar.bad i{background:#dc2626}
+  .bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#0f172a;opacity:.55}
+  .msg{border-radius:8px;padding:.6rem .8rem;font-size:.86rem;margin-bottom:.9rem}.msg.ok{background:var(--okbg);color:var(--ok);border:1px solid #86efac}.msg.bad{background:var(--badbg);color:var(--bad);border:1px solid #fca5a5}
+  .alert{background:#fff7ed;border:1px solid #fdba74;border-left:4px solid #f97316;border-radius:8px;padding:.55rem .8rem;font-size:.86rem;margin-bottom:.5rem}
+  .alert.bad{background:#fef2f2;border-color:#fca5a5;border-left-color:#dc2626}
+  .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.5rem;margin:.7rem 0}
+  .chk{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border:1px solid var(--line);border-radius:8px;padding:.45rem .65rem;font-size:.88rem}
+  .chk .seg button{border:1px solid var(--line);background:#fff;padding:.2rem .6rem;cursor:pointer;font-size:.8rem}
+  .chk .seg button:first-child{border-radius:6px 0 0 6px}.chk .seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+  .chk .seg button.p.on{background:var(--okbg);color:var(--ok);border-color:#86efac}.chk .seg button.f.on{background:var(--badbg);color:var(--bad);border-color:#fca5a5}
+  .empty{color:var(--muted);font-size:.9rem;padding:.5rem 0}
+  .tier{font-weight:800}.hide{display:none!important}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.4rem}
+  /* route builder */
+  .chips{display:flex;gap:.4rem;flex-wrap:wrap}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:.25rem .7rem;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--ink)}
+  .chip.on{border-color:var(--brand);background:#dbeafe}.chip:disabled{opacity:.55;cursor:not-allowed}
+  .sw{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+  .bgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;margin:.8rem 0}
+  .blk{border:2px solid transparent;border-radius:10px;padding:.45rem .25rem;text-align:center;cursor:pointer;font-size:.78rem;line-height:1.3;color:var(--ink)}
+  .blk b{display:block;font-size:.88rem}.blk:disabled{cursor:not-allowed;opacity:.6}
+  /* driver phone view */
+  .phone{max-width:390px;margin:0 auto 1rem;border:8px solid #0f172a;border-radius:28px;background:#fff;overflow:hidden;box-shadow:0 8px 30px rgba(2,6,23,.25)}
+  .ph-top{background:#0f172a;color:#fff;padding:.7rem .9rem;font-size:.85rem;display:flex;justify-content:space-between;gap:.5rem}
+  .ph-body{padding:.9rem}.ph-body h3{font-size:1.05rem;margin-bottom:.3rem}.ph-body p{font-size:.88rem;margin-bottom:.6rem}
+  .step{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem;margin-bottom:.45rem;font-size:.86rem}
+  .step.done{background:var(--okbg);border-color:#86efac}
+  .ph-body select{font-size:.86rem}
+  .ph-nav{display:flex;border-top:1px solid var(--line);background:#fff}
+  .ph-nav button{flex:1;background:none;border:0;padding:.6rem .3rem;font-weight:600;font-size:.82rem;color:var(--muted);cursor:pointer}
+  .ph-nav button.on{color:var(--brand);box-shadow:inset 0 -3px 0 var(--brand)}
+  .ph-card{border:1px solid var(--line);border-radius:12px;padding:.8rem}
+  .ph-stats{display:flex;justify-content:space-between;gap:.5rem;margin:.6rem 0;text-align:center}.ph-stats small{display:block;font-size:.68rem;color:var(--muted);letter-spacing:.04em}.ph-stats b{font-size:1.02rem}
+  .ph-id{word-break:break-all;font-size:.82rem}
+  .ph-tabs{display:flex;gap:.2rem;margin-bottom:.6rem}.ph-tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:.35rem .1rem;font-size:.74rem;font-weight:600;color:var(--muted);cursor:pointer}.ph-tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+  .ph-stop{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:.55rem .65rem;margin-bottom:.5rem;font-size:.85rem}.ph-stop .row{margin:.1rem 0}.ph-stop small{color:var(--muted)}
+  .linkbtn{background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;padding:0;font-size:.85rem;text-decoration:underline}
+  .ph-scan{position:relative;height:110px;background:#0f172a;border-radius:10px;margin-bottom:.6rem}.ph-scan span{position:absolute;width:22px;height:22px;border:3px solid #fff}
+  .ph-scan span:nth-child(1){top:12px;left:12px;border-right:0;border-bottom:0}.ph-scan span:nth-child(2){top:12px;right:12px;border-left:0;border-bottom:0}.ph-scan span:nth-child(3){bottom:12px;left:12px;border-right:0;border-top:0}.ph-scan span:nth-child(4){bottom:12px;right:12px;border-left:0;border-top:0}
+  @media (max-width:640px){main{padding:.7rem}.bgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M8 21l5-6 4 3 7-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f172a">
+</head>
+<body>
+<div class="banner">
+  <span><strong>Live demo</strong> — a concept with made-up drivers, routes and addresses. Runs in your browser; nothing is stored on a server.</span>
+  <span><button id="reset" type="button">Reset demo</button></span>
+</div>
+<header class="top">
+  <h1>Dispatch &amp; Route Dashboard <span class="pill info" style="vertical-align:middle">Demo station</span></h1>
+  <div class="clock"><span>Shift clock</span><b id="clk">08:00</b>
+    <button class="btn dark sm" id="run" type="button">Start day</button>
+    <button class="btn dark sm" id="quick" type="button" title="Log the truck, spot-scan drivers, assign, sort and dispatch in one click">Quick demo setup</button></div>
+</header>
+<main>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="flash"></div>
+  <section id="pane"></section>
+</main>
+<footer>Portfolio concept by Michael Tucker · Vanilla JavaScript, no frameworks · Sample data only; scores are illustrative.</footer>
+
+<script src="../shared.js"></script>
+<script>
+"use strict";
+/* Model: drivers use their own vehicles. The station receives parcels from a truck and the drivers sort their own route's parcels.
+   Managers draw route boundaries from area blocks. Each delivery needs a scan and three photos (parcel, address, drop-off spot). */
+const ITEMS=[["Door spot-scan: sampled parcels belong to this driver's route",1]];
+const FAIL_REASONS=["Can't access the address","Wrong or missing address","Damaged or refused"];   // the reasons a driver can pick for an undeliverable parcel
+const EXC_TYPES=[...FAIL_REASONS,"Vehicle trouble","Driver unavailable","Package not loaded","POD flagged","Manager check-in"];
+/* Support: who can write in, and what about. Declared before load() because the saved-state validator uses it. */
+const POD_ISSUES=["Photo blurry or too dark","Required photo missing","Photo location doesn't match the address"];
+const PLACES=["Front door","Side door","Porch","Front yard","Back yard","Garage","Mailbox area","Other safe place"];
+const STREETS=["Maple St","Oak Ave","Cedar Ln","Pine Rd","Elm Dr","Lakeview Blvd","Harbor Way","Willow Ct"];
+const fmt=m=>{const t=480+m;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+const fmtP=m=>m>840?"after 22:00":fmt(Math.round(m)); // a projected finish never renders as an impossible clock time
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const END=600,WORK=420;
+/* Estimated route time depends on the package count and the roads the route is on (average mph), not on a flat rule:
+   about 1.5 minutes at each stop plus driving time at roughly 0.6 miles between stops. All numbers are made up. */
+const estMin=(stops,mph)=>Math.round(stops*1.5+stops*0.6/mph*60);
+function seed(){
+ const mphs=[30,26,34,28,38,32,24,36];
+ const base=[[118,160],[104,142],[126,171],[96,128],[110,150],[132,180],[90,121],[101,139]],blocks=[];
+ base.forEach((b,ri)=>{const rid="R-"+(101+ri);const s1=Math.round(b[0]*.36),s2=Math.round(b[0]*.33),p1=Math.round(b[1]*.36),p2=Math.round(b[1]*.33);
+  [[s1,p1],[s2,p2],[b[0]-s1-s2,b[1]-p1-p2]].forEach((x,k)=>blocks.push({id:"B"+String(ri*3+k+1).padStart(2,"0"),stops:x[0],pk:x[1],route:rid}))});
+ const zones=[["R-101","Midtown",30],["R-102","Southside",30],["R-103","Westbrook",60],["R-104","Harbor",60],["R-105","Oakridge",90],["R-106","Pine Hills",90],["R-107","Lakeview",120],["R-108","Eastgate",120]];
+ return{sim:0,seq:10,truck:null,
+  /* 9 drivers for 8 routes: one is a standby who can take over a route */
+  drivers:[["Alex Moreno",1.05],["Brianna Cole",.98],["Carlos Diaz",1.1],["Dee Washington",.82],["Evan Park",1.0],["Farah Khan",.95],["Gabe Turner",.7],["Hana Lee",1.03],["Ines Ortiz",1.0]].map((d,i)=>({id:"D-"+(i+1),name:d[0],speed:d[1],check:null})),
+  blocks,
+  routes:zones.map((z,i)=>({id:z[0],zone:z[1],stops:base[i][0],pk:base[i][1],off:0,driver:null,state:"open",done:0,failed:0,sorted:false,loaded:false,offered:false,accepted:false,mph:mphs[i],pod:0,scanMiss:0,retIn:false,manual:false,win:estMin(base[i][0],mphs[i]),xfer:0,xferPk:0,parent:null,fl:[],retried:0,firstFail:null})),
+  exc:[{id:1,t:"Can't access the address",route:"R-102",note:"Gate code missing for apartment complex",st:"open",at:"Yesterday"},{id:2,t:"Damaged or refused",route:"R-105",note:"Box crushed at sort; photo taken",st:"resolved",at:"Yesterday"}]}}
+const KEY="dispatch-demo-v12";let S=load();
+/* Saved data must match the expected shape; anything else (old version, hand-edited, corrupt) falls back to a fresh day. */
+function valid(s){const str=x=>typeof x==="string",num=x=>typeof x==="number"&&Number.isFinite(x),int=x=>Number.isInteger(x),arr=(a,f)=>Array.isArray(a)&&a.every(x=>x&&typeof x==="object"&&f(x));
+ const RID=/^R-\d{1,4}$/;  // ids and names are whitelisted so tampered storage can never inject markup
+ if(!(s&&num(s.sim)&&s.sim>=0&&s.sim<=END&&int(s.seq)&&(s.truck===null||(str(s.truck)&&/^\d\d:\d\d$/.test(s.truck)))))return false;
+ if(!(arr(s.drivers,d=>str(d.id)&&/^D-\d{1,3}$/.test(d.id)&&str(d.name)&&/^[^<>&"'`]{1,40}$/.test(d.name)&&num(d.speed)&&d.speed>0&&d.speed<3&&(d.check===null||(d.check&&str(d.check.at)&&Array.isArray(d.check.fails)&&d.check.fails.every(f=>str(f)&&ITEMS.some(i=>i[0]===f))&&typeof d.check.ok==="boolean")))))return false;
+ if(!(arr(s.routes,r=>str(r.id)&&RID.test(r.id)&&str(r.zone)&&/^[\w .-]{1,24}$/.test(r.zone)&&int(r.stops)&&int(r.pk)&&r.stops>=0&&num(r.off)&&int(r.done)&&int(r.failed)&&r.done>=0&&r.failed>=0&&r.done+r.failed<=r.stops&&typeof r.sorted==="boolean"&&typeof r.offered==="boolean"&&typeof r.accepted==="boolean"&&(!r.sorted||r.accepted)&&typeof r.loaded==="boolean"&&(!r.loaded||r.sorted)&&(!r.accepted||r.offered)&&num(r.mph)&&r.mph>=10&&r.mph<=70&&typeof r.retIn==="boolean"&&typeof r.manual==="boolean"&&int(r.pod)&&r.pod>=0&&r.pod<=r.done&&int(r.scanMiss)&&r.scanMiss>=0&&r.scanMiss<=r.done&&num(r.win)&&r.win>=30&&r.win<=600&&int(r.xfer)&&int(r.xferPk)&&(r.parent===null||(str(r.parent)&&RID.test(r.parent)))&&Array.isArray(r.fl)&&r.fl.every(x=>int(x)&&x>0)&&r.fl.length<=r.failed&&int(r.retried)&&r.retried>=0&&r.retried<=r.done&&(r.firstFail===null||num(r.firstFail))&&["open","assigned","dispatched","running","complete"].includes(r.state)&&(r.driver===null||s.drivers.some(d=>d.id===r.driver)))))return false;
+ if(!(arr(s.blocks,b=>str(b.id)&&/^B\d{2}$/.test(b.id)&&int(b.stops)&&b.stops>0&&b.stops<500&&int(b.pk)&&b.pk>0&&b.pk<800&&(b.route===null||(str(b.route)&&s.routes.some(r=>r.id===b.route))))))return false;
+ if(!s.routes.every(r=>r.stops===s.blocks.filter(b=>b.route===r.id).reduce((a,b)=>a+b.stops,0)+r.xfer&&r.pk===s.blocks.filter(b=>b.route===r.id).reduce((a,b)=>a+b.pk,0)+r.xferPk&&r.stops>=0&&r.pk>=0))return false;  // route totals must equal their blocks plus any stops moved by a rescue
+ if(!s.routes.every(r=>r.parent===null||s.routes.some(x=>x.id===r.parent)))return false;
+ return arr(s.exc,e=>int(e.id)&&str(e.t)&&EXC_TYPES.includes(e.t)&&str(e.route)&&(e.route==="—"||RID.test(e.route))&&str(e.note)&&str(e.at)&&["open","resolved"].includes(e.st))}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return s}catch(e){}return seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab="dispatch",flash=null,timer=null,chkDriver=null,chkDraft={},bSel=null,appDriver=null,stopSt={scan:false,p:[false,false,false],msg:"",retry:false};
+const $=s=>document.querySelector(s);
+const drv=id=>S.drivers.find(d=>d.id===id);
+/* pending = not spot-scanned yet; cleared = may be dispatched; blocked = failed a blocking item */
+const dState=d=>!d.check?"pending":d.check.ok?"cleared":"blocked";
+const usedDrv=(except)=>new Set(S.routes.filter(r=>r.id!==except&&r.driver).map(r=>r.driver));
+const inField=r=>r.state==="dispatched"||r.state==="running";
+const editable=r=>r.state==="open"||r.state==="assigned";
+/* A route's estimated time follows its size and its road speed (see estMin), until a rescue moves stops off it */
+function recalc(){S.routes.forEach(r=>{const bs=S.blocks.filter(b=>b.route===r.id);r.stops=bs.reduce((a,b)=>a+b.stops,0)+r.xfer;r.pk=bs.reduce((a,b)=>a+b.pk,0)+r.xferPk;if(!r.parent&&r.xfer===0)r.win=Math.max(30,estMin(r.stops,r.mph))})}
+function expected(r){return Math.max(0,Math.min(1,(S.sim-r.off)/r.win))}
+function frac(r){return r.stops?(r.done+r.failed)/r.stops:0}
+function pace(r){if(r.state==="complete")return"ok";if(r.state!=="running")return"idle";const d=frac(r)-expected(r);return d<-.12?"bad":d<-.05?"warn":"ok"}
+/* Illustrative score: 45% first-attempt success, 30% route pace, 15% photo compliance, 10% scan compliance */
+function podRate(r){return r.done?(1-r.pod/r.done)*100:100}
+function scanRate(r){return r.done?(1-r.scanMiss/r.done)*100:100}
+function score(r){const att=r.done+r.failed;const first=att?(r.done-r.retried)/att*100:100;  // a parcel delivered on a retry doesn't count as a first-attempt success
+const p=r.state==="open"||r.state==="assigned"?100:Math.min(100,(expected(r)>0?frac(r)/expected(r):1)*100);return Math.round(first*.45+Math.min(100,p)*.30+podRate(r)*.15+scanRate(r)*.10)}
+/* Parcels that must come back to the station: failed attempts, plus any stops not completed once the route is finished */
+function retCount(r){if(!r.stops)return 0;const unfinished=r.state==="complete"?Math.max(0,r.stops-r.done-r.failed):0;return Math.round((r.failed+unfinished)*r.pk/r.stops)}
+const tier=s=>s>=95?["Excellent","ok"]:s>=88?["Good","info"]:s>=78?["Fair","warn"]:["Needs coaching","bad"];
+/* Projected finish from the route's own stops-per-hour so far; "needs help" when it would run 30+ minutes past the planned end */
+function proj(r){if(r.state!=="running")return null;const el=S.sim-r.off,done=r.done+r.failed;if(el<30||done<1)return null;const sph=done/(el/60),end=r.off+r.stops/(sph/60);return{sph,end,help:end>r.off+r.win+30}}
+function say(ok,t){flash={ok,t};ui.announce(t);drawFlash()} // announced once through the persistent live region
+function drawFlash(){$("#flash").innerHTML=flash?`<div class="msg ${flash.ok?"ok":"bad"}">${esc(flash.t)}</div>`:""}
+/* made-up stop details, derived from the route and stop number so they are stable */
+const rnum=r=>+r.id.slice(2);
+const addr=(r,n)=>`${100+((n*37+rnum(r))%880)} ${STREETS[(n+rnum(r))%STREETS.length]}`;
+const barcode=(r,n)=>`DM${rnum(r)}-${String(n).padStart(4,"0")}`;
+function blockOf(r,n){const bs=S.blocks.filter(b=>b.route===r.id);let acc=0;for(const b of bs){acc+=b.stops;if(n<=acc)return b}return bs[bs.length-1]||null}
+/* One simulated stop: delivered or failed; a delivery may get a flagged photo or a missed scan */
+function oneStop(r,d,at){
+ if(Math.random()<.035){r.failed++;r.fl.push(at);if(r.firstFail===null)r.firstFail=S.sim;if(Math.random()<.4)S.exc.push({id:++S.seq,t:FAIL_REASONS[Math.floor(Math.random()*FAIL_REASONS.length)],route:r.id,note:`Failed attempt at stop ${at} (${d.name})`,st:"open",at:fmt(S.sim)})}
+ else{r.done++;
+  if(Math.random()<.03){r.pod++;if(Math.random()<.5)S.exc.push({id:++S.seq,t:"POD flagged",route:r.id,note:`${POD_ISSUES[Math.floor(Math.random()*POD_ISSUES.length)]} at stop ${at} (${d.name}); retake needed`,st:"open",at:fmt(S.sim)})}
+  if(Math.random()<.02)r.scanMiss++}}
+/* A route closes once every stop has been attempted and the driver holds no failed parcels. A driver who keeps the route open can retry failed parcels; a simulated driver retries them at the end (about 35% succeed) and returns the rest. */
+function closeIfDone(r){
+ if(r.manual)return;   // a person driving in the phone view ends the route themselves with End Delivery
+ if(r.done+r.failed<r.stops)return;
+ if(!r.manual&&r.fl.length){r.fl.forEach(()=>{if(Math.random()<.35){r.failed--;r.done++;r.retried++}});r.fl=[]}
+ if(r.fl.length===0)r.state="complete"}
+
+/* ---------- shell ---------- */
+function alerts(){const a=[];S.routes.forEach(r=>{const p=pace(r);if(p==="bad")a.push({lvl:"bad",t:`${r.id} (${r.zone}) is at risk: ${r.done+r.failed}/${r.stops} stops, expected ~${Math.round(expected(r)*r.stops)}.`});else if(p==="warn")a.push({lvl:"warn",t:`${r.id} (${r.zone}) is falling behind pace.`});
+  const pj=proj(r);if(pj&&pj.help)a.push({lvl:"bad",t:`${r.id} (${r.zone}) projects to finish ${pj.end>840?"after 22:00":"at "+fmtP(pj.end)}, past its planned end: send help.`});
+  if(inField(r)&&r.driver&&dState(drv(r.driver))==="blocked")a.push({lvl:"bad",t:`${r.id} (${r.zone}): ${drv(r.driver).name} is no longer cleared. Hand the route to a cleared standby driver.`})});return a}
+let tabsHtml="";
+function chrome(){
+ $("#clk").textContent=fmt(S.sim);
+ const open=S.exc.filter(e=>e.st==="open").length,al=alerts().length,pend=S.drivers.filter(d=>dState(d)==="pending").length,unas=S.blocks.filter(b=>!b.route).length;
+ const tabs=[["dispatch","Dispatch board",0],["builder","Route builder",unas],["checkin","Door check",pend],["live","Live routes",al],["score","Scorecard",0],["app","Driver app",0],["exc","Exceptions",open]];
+ const html=tabs.map(t=>`<button type="button" data-t="${t[0]}" ${tab===t[0]?'class="on" aria-current="true"':""}>${t[1]}${t[2]?`<span class="badge" aria-hidden="true">${t[2]}</span><span class="sr-only"> (${t[2]} need attention)</span>`:""}</button>`).join("");
+ if(html!==tabsHtml){const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tabs")?document.activeElement.dataset.t:null;tabsHtml=html;$("#tabs").innerHTML=html;if(f){const b=$(`#tabs button[data-t="${f}"]`);if(b)b.focus()}}
+ $("#run").textContent=timer?"Pause":S.sim>=END?"New day":"Start day";
+}
+function view(){({dispatch:vDispatch,builder:vBuilder,checkin:vCheckin,live:vLive,score:vScore,app:vApp,exc:vExc})[tab]();drawFlash()}
+function draw(){ui.keepFocus(()=>{chrome();view()})} // re-render, then restore keyboard focus to the equivalent control
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;flash=null;draw()};
+$("#reset").onclick=async()=>{if(!await ui.confirm("Reset demo?","This returns the station to the start of the day and clears your changes.","Reset"))return;stop();S=seed();save();chkDriver=null;chkDraft={};appDriver=null;stopSt={scan:false,p:[false,false,false],msg:"",retry:false};phScr="home";phTab="todo";phResult=null;flash=null;tab="dispatch";draw()};
+
+/* ---------- dispatch ---------- */
+function sortCell(r){
+ if(r.sorted&&r.loaded)return'<span class="pill ok">Sorted, loaded</span>';
+ if(r.sorted)return`<span class="pill ok">Sorted</span> <span class="pill warn">Loading</span> <button class="btn ghost sm" data-load="${r.id}" aria-label="Mark ${r.id} loaded">Mark loaded</button>`;
+ if(inField(r)||r.state==="complete")return"—";
+ if(r.stops<1)return'<span class="pill gray">No area</span>';
+ if(!S.truck)return'<span class="pill gray">Waiting for truck</span>';
+ if(!r.driver)return'<span class="pill gray">Needs driver</span>';
+ if(!r.offered)return'<span class="pill gray">Route not sent</span>';
+ if(!r.accepted)return'<span class="pill warn">Offer sent: awaiting accept</span>';
+ return`<span class="pill warn">Driver scanning to route</span> <button class="btn ghost sm" data-sort="${r.id}" aria-label="Mark ${r.id} sorted">Mark sorted</button>`}
+function vDispatch(){
+ const total=S.routes.reduce((a,r)=>a+r.pk,0),sortedPk=S.routes.filter(r=>r.sorted).reduce((a,r)=>a+r.pk,0),disp=S.routes.filter(r=>!r.parent&&r.state!=="open"&&r.state!=="assigned").length,cleared=S.drivers.filter(d=>dState(d)==="cleared").length;
+ $("#pane").innerHTML=`<div class="stats"><div class="stat"><b>${S.routes.filter(r=>!r.parent).length}</b><span>Routes planned</span></div><div class="stat"><b>${sortedPk}/${total}</b><span>Parcels sorted to routes</span></div><div class="stat"><b>${disp}/${S.routes.filter(r=>!r.parent).length}</b><span>Routes dispatched</span></div><div class="stat"><b>${cleared}/${S.drivers.length}</b><span>Drivers cleared</span></div></div>
+ <div class="card"><h2>Dispatch board</h2><p class="sub">The inbound truck delivers parcels to the station, and each driver sorts their own route's parcels. Each driver accepts their route, scans their parcels onto it, and loads their own vehicle. A route can be dispatched once it has an area, a cleared driver, and sorted, loaded parcels, and there are no fixed start times: each driver leaves when their route is ready.</p>
+ <div class="row between" style="margin-bottom:.7rem"><span>Inbound truck: ${S.truck?`<span class="pill ok">Arrived ${esc(S.truck)}</span>`:'<span class="pill warn">Not arrived</span>'}</span><span class="row">${S.truck?"":'<button class="btn sm" id="truckbtn" type="button">Log truck arrival</button>'}<button class="btn ghost sm" id="sortall" type="button">Demo shortcut: all drivers finish sorting</button></span></div>
+ <div class="tw"><table><thead><tr><th>Route</th><th>Zone</th><th class="num">Stops</th><th class="num">Pkgs</th><th>Leaves</th><th>Sort</th><th>Driver</th><th>Status</th><th></th></tr></thead><tbody>
+ ${S.routes.map(r=>{const locked=inField(r)||r.state==="complete";const ud=usedDrv(r.id);const blocked=inField(r)&&r.driver&&dState(drv(r.driver))==="blocked";
+  return`<tr><td><strong>${r.id}</strong></td><td>${esc(r.zone)} <small style="color:var(--muted)">${fmtDur(r.win)} · ${r.mph} mph</small></td><td class="num">${r.stops}</td><td class="num">${r.pk}</td><td>${inField(r)||r.state==="complete"?fmt(r.off):"—"}</td>
+  <td>${sortCell(r)}</td>
+  <td><select data-f="driver" data-id="${r.id}" ${locked?"disabled":""} aria-label="Driver for ${r.id}"><option value="">— unassigned —</option>${S.drivers.map(d=>{const st=dState(d);const dis=(st!=="cleared"||ud.has(d.id))&&r.driver!==d.id;return`<option value="${d.id}" ${r.driver===d.id?"selected":""} ${dis?"disabled":""}>${esc(d.name)} · ${st==="cleared"?"cleared":st==="blocked"?"NOT CLEARED":"not scanned"}${ud.has(d.id)?" (assigned)":""}</option>`}).join("")}</select></td>
+  <td>${blocked?'<span class="pill bad">Driver not cleared</span>':r.state==="complete"?(retCount(r)>0&&!r.retIn?'<span class="pill warn">Returns pending</span>':'<span class="pill ok">Complete</span>'):r.state==="running"?'<span class="pill info">En route</span>':r.state==="dispatched"?'<span class="pill info">Dispatched</span>':r.driver?'<span class="pill warn">Ready</span>':'<span class="pill gray">Open</span>'}</td>
+  <td>${blocked?`<button class="btn sm" data-swap="${r.id}" aria-label="Hand route ${r.id} to a standby driver">Use standby</button>`:r.state==="dispatched"?`<button class="btn ghost sm" data-recall="${r.id}" aria-label="Undo dispatch of route ${r.id}">Undo dispatch</button>`:!locked&&r.driver?(r.offered?`<button class="btn sm" data-d="${r.id}" aria-label="Dispatch route ${r.id}">Dispatch</button>`:`<button class="btn sm" data-send="${r.id}" aria-label="Send route ${r.id} to ${esc(drv(r.driver).name)}">Send route</button>`):""}</td></tr>`}).join("")}
+ </tbody></table></div></div>
+ <div class="card"><h2>How this demo simplifies a real station</h2><p class="sub" style="margin-bottom:.4rem">This is a concept built with made-up numbers, not a model of any company's operation. Deliberate simplifications:</p>
+ <ul style="margin-left:1.1rem;font-size:.88rem;color:var(--muted)"><li>Drivers use their own vehicles, so there is no fleet, no van inspection, and no spare vehicle. The door spot-scan is a station staff member scanning a few sampled parcels per driver to confirm they hold the right ones; how a real station runs it may differ. Photo flags (blurry or dark, missing, or wrong location) and scan misses (not scanned onto the route, at the door, or on return) occur at made-up random rates.</li><li>A manager assigns a driver and then sends the route whenever they choose; it appears as an offer in the driver's phone view. The driver accepts (or declines, and the route goes back to open), then scans parcels onto the route with Scan To Route. A driver ends a route with End Delivery.</li><li>Estimated route time depends on the package count and the roads the route is on (average mph). The formula is made up: about 1.5 minutes per stop plus driving time.</li><li>The phone screens follow the real app's structure (Home, Deliveries with To do / Undeliverable / Successful, Search Parcel, a map), but every name, address and code is made up and the map is a diagram.</li><li>Route boundaries are 24 area blocks on a grid. Real route design uses maps, road networks and many more factors.</li><li>Stops are paced evenly across a 7-hour window from the time the route leaves; there are no breaks, no stem time to the first stop, and no dense or sparse areas.</li><li>Failed attempts are random (about 3.5% of stops). A driver can keep the route open to retry a failed parcel or return it to the station; every failed parcel must be back within 48 hours (the demo only shows the deadline, since it simulates a single day). Simulated drivers retry their failed parcels at the end of the route, and about 35% succeed.</li><li>When a route falls behind, a manager can check in with the driver or send a free, cleared driver to help. The helper decides how many stops to take, and the number they quick-scan (which the manager enters) is what moves to a rescue route. The stop order is set by the driver app, and the demo does not model how.</li><li>Each delivery needs a scan and three photos. In the simulation, about 3% of deliveries get a flagged photo and 2% a missed scan, at random. In the driver app, the photo check flags about 3% of photos at random.</li><li>The driver score (45% first-attempt success, 30% pace, 15% photo compliance, 10% scan compliance) and its tier names are illustrative, not a carrier's formula.</li><li>There are no set start times or waves: each driver leaves when their route is sorted, loaded and released, so the quick demo's routes simply become ready at different times.</li></ul></div>`;
+}
+$("#pane").addEventListener("change",e=>{
+ if(e.target.id==="appd"){appDriver=e.target.value;stopSt={scan:false,p:[false,false,false],msg:"",retry:false};phScr="home";phTab="todo";phResult=null;return draw()}
+ const s=e.target.closest("select[data-f]");if(!s)return;const r=S.routes.find(x=>x.id===s.dataset.id);if(!r||inField(r)||r.state==="complete")return;
+ if(s.value){const d=drv(s.value);if(!d||dState(d)!=="cleared"){say(false,`${d?d.name:"That driver"} can't be assigned: not cleared at the door spot-scan.`);return draw()}}
+ r.driver=s.value||null;r.state=r.driver?"assigned":"open";r.offered=false;r.accepted=false;r.sorted=false;r.loaded=false;   // a newly assigned driver gets the route only when the manager sends it, then must accept, scan the parcels to their route, and load their vehicle
+ save();flash=null;draw()});
+$("#pane").addEventListener("click",async e=>{
+ const ld=e.target.closest("button[data-load]");if(ld){const r=S.routes.find(x=>x.id===ld.dataset.load);if(r&&r.driver&&r.sorted&&!r.loaded&&!inField(r)&&r.state!=="complete"){r.loaded=true;save();say(true,`${r.id}: ${drv(r.driver).name} loaded the parcels into their vehicle.`);draw()}return}
+ const sd=e.target.closest("button[data-send]");if(sd){const r=S.routes.find(x=>x.id===sd.dataset.send);if(r&&r.driver&&!r.offered&&!inField(r)&&r.state!=="complete"){if(r.stops<1)say(false,"Build the route's area first.");else{r.offered=true;save();say(true,`${r.id} sent to ${drv(r.driver).name}. They can accept or decline it in the phone app.`)}}return draw()}
+ if(e.target.id==="truckbtn"){S.truck=fmt(S.sim);save();say(true,`Inbound truck logged at ${S.truck}. Drivers can start sorting their routes.`);draw();return}
+ const rc=e.target.closest("button[data-recall]");if(rc){const r=S.routes.find(x=>x.id===rc.dataset.recall);if(r&&r.state==="dispatched"){r.state="assigned";save();say(true,`Dispatch of ${r.id} undone. You can change its driver.`);draw()}return}
+ const sw=e.target.closest("button[data-swap]");if(sw){const r=S.routes.find(x=>x.id===sw.dataset.swap);if(!r||!inField(r))return;
+  const used=usedDrv(r.id),standby=S.drivers.find(d=>dState(d)==="cleared"&&!used.has(d.id)&&d.id!==r.driver);
+  if(!standby){say(false,"No cleared standby driver is available. Spot-scan another driver first.");return draw()}
+  const old=drv(r.driver).name;r.driver=standby.id;r.manual=false;S.exc.push({id:++S.seq,t:"Driver unavailable",route:r.id,note:`Route handed from ${old} (not cleared) to standby ${standby.name}`,st:"resolved",at:fmt(S.sim)});save();say(true,`${r.id}: handed from ${old} to standby ${standby.name}.`);draw();return}
+ const so=e.target.closest("button[data-sort]");if(so){const r=S.routes.find(x=>x.id===so.dataset.sort);if(r&&S.truck&&r.driver&&r.accepted&&r.stops>0&&!r.sorted&&!inField(r)&&r.state!=="complete"){r.sorted=true;save();say(true,`${r.id}: ${drv(r.driver).name} scanned ${r.pk} parcels to the route.`);draw()}return}
+ if(e.target.id==="sortall"){if(!S.truck){say(false,"Log the inbound truck's arrival first.");return draw()}let n=0;S.routes.forEach(r=>{if((!r.sorted||!r.loaded)&&r.driver&&r.stops>0&&!inField(r)&&r.state!=="complete"){r.offered=true;r.accepted=true;r.sorted=true;r.loaded=true;n++}});save();say(true,n?`${n} route${n>1?"s":""}: sent, accepted, scanned to the route, and loaded by the drivers.`:"Nothing to do: every assigned route is already sorted and loaded (routes need a driver first).");draw();return}
+ const b=e.target.closest("button[data-d]");if(!b)return;const r=S.routes.find(x=>x.id===b.dataset.d);
+ if(!r||!r.driver||inField(r)||r.state==="complete")return;
+ if(r.stops<1){say(false,`Blocked: ${r.id} has no area assigned. Build its boundaries first.`);return draw()}
+ if(dState(drv(r.driver))!=="cleared"){say(false,"Blocked: the assigned driver is not cleared.");return draw()}
+ if(!r.sorted){say(false,`Blocked: ${r.id}'s parcels aren't sorted yet.`);return draw()}
+ if(!r.loaded){say(false,`Blocked: the driver hasn't loaded ${r.id}'s parcels into their vehicle yet.`);return draw()}
+ r.off=S.sim;   // there are no fixed start times: a driver leaves when their route is ready and released
+ r.state="dispatched";save();say(true,`${r.id} dispatched with ${drv(r.driver).name}.`);draw()});
+
+/* ---------- route builder (manager draws boundaries) ---------- */
+const PAL=[210,150,30,280,0,175,50,330];
+const rc=id=>{const h=PAL[(+id.slice(2)-101)%8];return{bg:`hsl(${h} 75% 86%)`,bd:`hsl(${h} 55% 40%)`}};
+function vBuilder(){
+ if(!bSel||!S.routes.some(r=>r.id===bSel&&editable(r)))bSel=(S.routes.find(editable)||{}).id||null;
+ const un=S.blocks.filter(b=>!b.route);
+ $("#pane").innerHTML=`<div class="card"><h2>Route builder</h2><p class="sub">Managers draw each route's boundaries by assigning area blocks to routes. Pick a route, then click blocks to add or remove them. Changing a route's boundaries means its parcels must be sorted again. Routes already dispatched are locked.</p>
+ <p class="sub">There is no fixed route size: the manager and the driver agree on it, so adding or removing blocks is how you set it.</p>
+ <div class="chips" role="group" aria-label="Choose the route to edit">${S.routes.map(r=>{const c=rc(r.id);return`<button type="button" class="chip ${bSel===r.id?"on":""}" data-bsel="${r.id}" ${editable(r)?"":"disabled"} aria-pressed="${bSel===r.id}"><span class="sw" style="background:${c.bg};border:1px solid ${c.bd}"></span>${r.id} ${esc(r.zone)} · ${r.stops} stops</button>`}).join("")}</div>
+ <div class="bgrid">${S.blocks.map(b=>{const c=b.route?rc(b.route):null;const owner=b.route?S.routes.find(r=>r.id===b.route):null;const locked=!!owner&&!editable(owner);return`<button type="button" class="blk" data-blk="${b.id}" ${!bSel||locked?"disabled":""} style="${c?`background:${c.bg};border-color:${c.bd}`:"background:#fff;border:2px dashed #7f8ea3"}" aria-label="Block ${b.id}, ${b.stops} stops, ${b.route?"on route "+b.route:"unassigned"}${locked?", locked":""}"><b>${b.id}</b>${b.stops} stops<br>${b.route||"unassigned"}</button>`}).join("")}</div>
+ ${un.length?`<div class="alert"><strong>Unassigned:</strong> ${un.length} block${un.length>1?"s":""} (${un.reduce((a,b)=>a+b.stops,0)} stops, ${un.reduce((a,b)=>a+b.pk,0)} parcels) aren't on any route.</div>`:'<p class="sub">Every block belongs to a route.</p>'}</div>`;
+}
+$("#pane").addEventListener("click",e=>{
+ const bs=e.target.closest("button[data-bsel]");if(bs){bSel=bs.dataset.bsel;return draw()}
+ const bk=e.target.closest("button[data-blk]");if(!bk)return;
+ const b=S.blocks.find(x=>x.id===bk.dataset.blk),t=S.routes.find(r=>r.id===bSel);if(!b||!t||!editable(t))return;
+ const owner=b.route?S.routes.find(r=>r.id===b.route):null;if(owner&&!editable(owner))return;
+ const removing=b.route===t.id;b.route=removing?null:t.id;
+ [owner,t].forEach(r=>{if(r){r.sorted=false;r.loaded=false}});   // new boundaries mean the parcels need sorting (and loading) again
+ recalc();save();say(true,removing?`${b.id} removed from ${t.id}. ${t.id} now has ${t.stops} stops.`:`${b.id} added to ${t.id}${owner&&owner!==t?` (moved from ${owner.id})`:""}. ${t.id} now has ${t.stops} stops; its parcels need sorting again.`);draw()});
+
+/* ---------- door check ---------- */
+function vCheckin(){
+ $("#pane").innerHTML=`<div class="card"><h2>Door check</h2><p class="sub">Drivers use their own vehicles. At the station door, a staff member scans a few parcels from each driver to confirm they have the right ones. If a sampled parcel belongs to another route, the driver is not cleared until they re-sort and are scanned again.</p>
+ <div class="tw"><table><thead><tr><th>Driver</th><th>Status</th><th>Last check</th><th></th></tr></thead><tbody>${S.drivers.map(d=>{const st=dState(d);return`<tr><td><strong>${esc(d.name)}</strong></td><td>${st==="cleared"?'<span class="pill ok">Cleared</span>':st==="blocked"?'<span class="pill bad">Not cleared</span>':'<span class="pill warn">Not scanned</span>'}</td><td>${d.check?esc(d.check.at)+(d.check.fails.length?` · <span style="color:var(--bad)">${esc(d.check.fails.join(", "))}</span>`:" · all passed"):"—"}</td><td><button class="btn ghost sm" data-i="${d.id}" aria-label="${d.check?"Re-scan":"Spot-scan"} ${esc(d.name)}">${d.check?"Re-scan":"Spot-scan"}</button></td></tr>`}).join("")}</tbody></table></div></div>
+ ${chkDriver?checkForm():""}`;
+}
+function checkForm(){const d=drv(chkDriver);
+ return`<div class="card"><h2>Door spot-scan: ${esc(d.name)}</h2>
+ <div class="checks">${ITEMS.map((it,i)=>{const f=chkDraft.f&&chkDraft.f[i];return`<div class="chk"><span>${it[1]?'<span aria-hidden="true">★ </span><span class="sr-only">Blocking: </span>':""}${it[0]}</span><span class="seg"><button type="button" class="p ${f?"":"on"}" data-c="${i}" data-v="p" aria-label="${it[0]}: pass" aria-pressed="${f?"false":"true"}">Pass</button><button type="button" class="f ${f?"on":""}" data-c="${i}" data-v="f" aria-label="${it[0]}: fail" aria-pressed="${f?"true":"false"}">Fail</button></span></div>`}).join("")}</div>
+ <div class="row"><button class="btn" id="isub" type="button">Submit spot-scan</button><button class="btn ghost" id="icancel" type="button">Cancel</button></div></div>`}
+$("#pane").addEventListener("click",e=>{
+ const i=e.target.closest("button[data-i]");if(i){chkDriver=i.dataset.i;chkDraft={f:{}};flash=null;return draw()}
+ const c=e.target.closest("button[data-c]");if(c){chkDraft.f[c.dataset.c]=c.dataset.v==="f";return draw()}
+ if(e.target.id==="icancel"){chkDriver=null;return draw()}
+ if(e.target.id==="isub"){const d=drv(chkDriver);if(!d)return;const fails=[];let blocking=false;ITEMS.forEach((it,k)=>{if(chkDraft.f[k]){fails.push(it[0]);if(it[1])blocking=true}});
+  d.check={at:fmt(S.sim),fails,ok:!blocking};
+  S.routes.forEach(r=>{if(r.driver===d.id&&blocking&&r.state==="assigned"){r.driver=null;r.state="open"}}); /* a driver already dispatched stays on the route and is flagged so the route can be handed to a standby */
+  if(blocking)S.exc.push({id:++S.seq,t:"Driver unavailable",route:"—",note:`${d.name}: ${fails.join(", ")} failed the door spot-scan (not cleared)`,st:"open",at:fmt(S.sim)});
+  save();chkDriver=null;say(!blocking,blocking?`${d.name} is NOT CLEARED (${fails.join(", ")}). Removed from any route not yet dispatched.`:`${d.name} cleared for dispatch${fails.length?" with notes ("+fails.join(", ")+")":""}.`);draw()}
+});
+
+/* ---------- live ---------- */
+function vLive(){
+ const act=S.routes.filter(r=>r.state==="running"||r.state==="complete");
+ const al=alerts();
+ const risky=S.routes.filter(r=>{const p=pace(r),q=proj(r);return p==="bad"||(q&&q.help)}),atRisk=risky.reduce((a,r)=>a+r.pk,0),podAll=S.routes.reduce((a,r)=>a+r.pod,0),scanAll=S.routes.reduce((a,r)=>a+r.scanMiss,0),doneAll=S.routes.reduce((a,r)=>a+r.done,0),failAll=S.routes.reduce((a,r)=>a+r.failed,0);
+ $("#pane").innerHTML=`<div class="stats"><div class="stat"><b>${doneAll}<small style="font-size:.9rem;font-weight:600"> ok · ${failAll} failed</small></b><span>Stops delivered / failed so far</span></div><div class="stat"><b>${risky.length}</b><span>Routes needing attention</span></div><div class="stat"><b>${atRisk}</b><span>Parcels at risk of missing today</span></div><div class="stat"><b>${doneAll?((1-podAll/doneAll)*100).toFixed(1)+"%":"—"}</b><span>Photo compliance</span></div><div class="stat"><b>${doneAll?((1-scanAll/doneAll)*100).toFixed(1)+"%":"—"}</b><span>Scan compliance</span></div></div>
+ ${al.length?al.map(a=>`<div class="alert ${a.lvl==="bad"?"bad":""}"><strong>${a.lvl==="bad"?"At risk":"Behind pace"}:</strong> ${esc(a.t)}</div>`).join(""):""}
+ <div class="card"><h2>Live route progress</h2><p class="sub">The marker on each bar is where the route should be by now. Photo flags and scan misses show where a driver's proof of delivery needs attention. Press “Start day” to run the shift clock.</p>
+ ${act.length?`<div class="tw"><table><thead><tr><th>Route</th><th>Driver</th><th>Progress</th><th class="num">Done</th><th class="num">Failed</th><th class="num">Photo flags</th><th class="num">Scan misses</th><th class="num">Stops/hr</th><th class="num">Proj. finish</th><th>Pace</th><th>Manager</th></tr></thead><tbody>${act.map(r=>{const p=pace(r),pj=proj(r);return`<tr><td><strong>${r.id}</strong> <small style="color:var(--muted)">${esc(r.zone)}</small></td><td>${esc(drv(r.driver).name)}${r.manual?' <span class="pill info">driver app</span>':""}</td><td style="min-width:170px"><div class="bar ${p==="idle"?"":p}" role="progressbar" aria-label="${r.id} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(frac(r)*100)}" aria-valuetext="${Math.round(frac(r)*100)} percent complete; expected ${Math.round(expected(r)*100)} percent"><i style="width:${Math.round(frac(r)*100)}%"></i><em aria-hidden="true" style="left:${Math.round(expected(r)*100)}%"></em></div></td><td class="num">${r.done}/${r.stops}</td><td class="num">${r.failed}</td><td class="num">${r.pod}</td><td class="num">${r.scanMiss}</td><td class="num">${pj?pj.sph.toFixed(1):"—"}</td><td class="num">${pj?fmtP(pj.end):"—"}</td><td>${r.state==="complete"?'<span class="pill ok">Complete</span>':p==="ok"?'<span class="pill ok">On track</span>':p==="warn"?'<span class="pill warn">Behind</span>':'<span class="pill bad">At risk</span>'}${pj&&pj.help?' <span class="pill bad">Needs help</span>':""}${r.fl.length&&r.state==="running"?` <span class="pill gray">${r.fl.length} held</span>`:""}</td><td>${r.state==="running"&&(p!=="ok"||(pj&&pj.help))?`<button type="button" class="btn ghost sm" data-chk="${r.id}" aria-label="Check in with ${esc(drv(r.driver).name)} on ${r.id}">Check in</button> <button type="button" class="btn sm" data-rescue="${r.id}" aria-label="Send a helper to ${r.id}">Send rescue</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">No routes are running yet. Dispatch some routes, then press <strong>Start day</strong> (or use <strong>Quick demo setup</strong>).</p>`}</div>`;
+}
+
+/* ---------- returns ---------- */
+function returnsCard(){
+ const rows=S.routes.filter(r=>r.driver&&(r.state==="running"||r.state==="complete")&&retCount(r)>0);
+ const pending=rows.filter(r=>r.state==="complete"&&!r.retIn).reduce((a,r)=>a+retCount(r),0),received=rows.filter(r=>r.retIn).reduce((a,r)=>a+retCount(r),0);
+ return `<div class="card"><h2>Returns to station</h2><p class="sub">Parcels from failed attempts, plus any stops not completed, come back to the station. A driver may keep the route open to retry a failed parcel, but every failed parcel must be back within 48 hours of its first failed attempt. Mark returns received when they are scanned in at the station.</p>
+ <div class="row" style="margin-bottom:.7rem"><span class="pill ${pending?"warn":"ok"}">${pending} parcel${pending===1?"":"s"} awaiting sorting</span><span class="pill gray">${received} received</span></div>
+ ${rows.length?`<div class="tw"><table><thead><tr><th>Route</th><th>Driver</th><th class="num">To return</th><th>Return by</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const c=retCount(r);return`<tr><td><strong>${r.id}</strong> <small style="color:var(--muted)">${esc(r.zone)}</small></td><td>${esc(drv(r.driver).name)}</td><td class="num">${c}</td><td>${r.firstFail!==null?fmt(r.firstFail)+" (+2 days)":"—"}</td><td>${r.state!=="complete"?'<span class="pill info">Route in progress</span>':r.retIn?'<span class="pill ok">Received</span>':`<span class="pill warn">Awaiting</span> <button class="btn sm" data-ret="${r.id}" aria-label="Mark ${c} returned parcels from route ${r.id} received">Mark received</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">No returns yet. Failed attempts and unfinished stops appear here.</p>`}</div>`}
+
+/* ---------- scorecard ---------- */
+function vScore(){
+ const rows=S.routes.filter(r=>r.driver&&r.state!=="open"&&r.state!=="assigned").map(r=>({r,s:score(r)})).sort((a,b)=>b.s-a.s);
+ const del=S.routes.reduce((a,r)=>a+r.done,0),fail=S.routes.reduce((a,r)=>a+r.failed,0),att=del+fail;
+ $("#pane").innerHTML=`<div class="stats"><div class="stat"><b>${del}</b><span>Packages delivered</span></div><div class="stat"><b>${fail}</b><span>Failed attempts</span></div><div class="stat"><b>${att?(del/att*100).toFixed(1)+"%":"—"}</b><span>First-attempt success</span></div><div class="stat"><b>${rows.length?Math.round(rows.reduce((a,x)=>a+x.s,0)/rows.length):"—"}</b><span>Avg driver score</span></div></div>
+ <div class="card"><h2>Driver scorecard</h2><p class="sub">Illustrative score: 45% first-attempt success + 30% route pace + 15% photo compliance + 10% scan compliance. Tiers are demo thresholds, not a real carrier formula.</p>
+ ${rows.length?`<div class="tw"><table><thead><tr><th>#</th><th>Driver</th><th>Route</th><th class="num">Delivered</th><th class="num">Failed</th><th class="num">Photo OK</th><th class="num">Scan OK</th><th class="num">Score</th><th>Tier</th></tr></thead><tbody>${rows.map((x,i)=>{const t=tier(x.s);return`<tr><td>${i+1}</td><td><strong>${esc(drv(x.r.driver).name)}</strong></td><td>${x.r.id}</td><td class="num">${x.r.done}</td><td class="num">${x.r.failed}</td><td class="num">${podRate(x.r).toFixed(0)}%</td><td class="num">${scanRate(x.r).toFixed(0)}%</td><td class="num">${x.s}</td><td><span class="pill ${t[1]}">${t[0]}</span></td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Scores appear once routes are dispatched.</p>`}</div>${returnsCard()}`;
+}
+
+/* ---------- driver phone view ---------- */
+/* Structure follows the screens the owner described for the real driver app: Home (route offers with Accept / Decline, est. time),
+   Deliveries (To do / Undeliverable / Successful tabs, stop cards, End Delivery), a stop screen, Search Parcel, a map, and Profile.
+   All names, addresses and codes are made up. */
+let phScr="home",phTab="todo",hideDone=true,phQuery="",phResult=null;
+const NAMES=["A. Rivera","B. Chen","C. Okafor","D. Novak","E. Haddad","F. Silva","G. Park","H. Moreau"];
+const nameOf=(r,n)=>NAMES[(n+rnum(r))%NAMES.length];
+const routeLabel=r=>`1128-DEMO${String(rnum(r)).padStart(3,"0")}-batch${12000+rnum(r)*37}:${"ABCDEFGH"[(rnum(r)-101)%8]}`;
+const fmtDur=m=>`${Math.floor(m/60)} h ${m%60} min`;
+function vApp(){
+ const rs=S.routes.filter(r=>r.driver);
+ if(!rs.some(r=>r.driver===appDriver))appDriver=rs.length?rs[0].driver:null;
+ const r=rs.find(x=>x.driver===appDriver);
+ $("#pane").innerHTML=`<div class="card"><h2>Driver app (phone view)</h2><p class="sub">A concept of what a driver sees on their phone, following the real app's screens: route offers, deliveries, scanning and proof of delivery. What you do here shows up live on the manager's Live routes tab.</p>
+ <div class="row"><label for="appd"><strong>Driver</strong></label><select id="appd">${rs.length?rs.map(x=>`<option value="${x.driver}" ${x.driver===appDriver?"selected":""}>${esc(drv(x.driver).name)} · ${x.id}</option>`).join(""):"<option>No driver has a route yet</option>"}</select></div></div>
+ ${r?phone(r):'<p class="empty">Assign a cleared driver to a route on the Dispatch board, or use Quick demo setup.</p>'}`;
+}
+function phone(r){
+ const d=drv(r.driver);
+ const scr=phScr==="stop"&&!(r.manual&&r.state==="running")?"home":phScr;
+ const body=({home:phHome,deliveries:phDeliveries,stop:stopUI,map:phMap,search:phSearch,profile:phProfile})[scr](r);
+ const cur=x=>(scr===x||(x==="home"&&(scr==="deliveries"||scr==="stop"||scr==="map")))?' aria-current="true" class="on"':"";
+ const note=r.parent?`<div class="alert">Rescue route: you used Quick Scan to take ${r.stops} parcels from ${esc(r.parent)}.</div>`:"";
+ return`<div class="phone" role="group" aria-label="Driver phone app"><div class="ph-top"><span>${esc(d.name)}</span><span>${r.id} · ${r.done+r.failed}/${r.stops}</span></div><div class="ph-body">${note}${body}</div><div class="ph-nav" role="group" aria-label="Phone navigation"><button type="button" data-ph="home"${cur("home")}>Home</button><button type="button" data-ph="search"${cur("search")}>Search</button><button type="button" data-ph="profile"${cur("profile")}>Profile</button></div></div>`}
+function phHome(r){
+ const d=drv(r.driver),first=d.name.split(" ")[0];let act="";
+ if(!r.offered&&!(r.state==="dispatched"||r.state==="running"||r.state==="complete"))return `<p class="sub" style="margin:0">Welcome back</p><h3>Good morning, ${esc(first)}</h3><p>No route has been sent to you yet. Your manager sends routes when they're ready.</p>`;
+ if(r.state==="complete")act=`<p>Route ended: ${r.done} delivered, ${r.failed} undeliverable.</p><p>${retCount(r)?`Bring <strong>${retCount(r)} parcels</strong> back to the station to be scanned in within 48 hours.`:"No returns."}</p>`;
+ else if(r.stops<1)act="<p>No area has been assigned to this route yet.</p>";
+ else if(!r.accepted)act=`<div class="row"><button type="button" class="btn ghost" data-ph="decline">Decline</button><button type="button" class="btn" data-ph="accept">Accept</button></div>`;
+ else if(!r.sorted)act=S.truck?`<p>The truck has arrived. Use <strong>Scan To Route</strong> to scan each of your ${r.pk} parcels onto your route.</p><button type="button" class="btn" id="appsort">I've scanned all ${r.pk} parcels</button>`:`<p>Waiting for the inbound truck to arrive at the station.</p>`;
+ else if(!r.loaded)act=`<p>Parcels scanned to your route. Load them into your vehicle.</p><button type="button" class="btn" data-ph="load">I've loaded my vehicle</button>`;
+ else if(r.state==="open"||r.state==="assigned")act="<p>Your vehicle is loaded. Waiting for your dispatcher to release the route.</p>";
+ else if(r.state==="dispatched")act=`<p>Your route is released. Start when you're ready.</p><button type="button" class="btn" data-ph="start">Start now</button>`;
+ else if(!r.manual)act=`<p>The simulation is running this route.</p><button type="button" class="btn" data-ph="start">Take over this route</button>`;
+ else act=`<button type="button" class="btn" data-ph="deliveries">Continue Delivery</button>`;
+ return `<p class="sub" style="margin:0">Welcome back</p><h3>Good morning, ${esc(first)}</h3><div class="ph-card"><span class="pill ok">DELIVERY</span> <strong class="ph-id">${routeLabel(r)}</strong><div class="ph-stats"><div><small>STOPS</small><b>${r.stops}</b></div><div><small>PARCELS</small><b>${r.pk}</b></div><div><small>EST. TIME</small><b>${fmtDur(r.win)}</b></div></div><p class="sub" style="margin:0 0 .5rem;font-size:.76rem">Estimate based on package count and road speed (about ${r.mph} mph on this route).</p>${act}${r.stops>0?`<p style="margin:.6rem 0 0"><button type="button" class="linkbtn" data-ph="map">Map view</button></p>`:""}</div>`}
+function stopCard(r,n,i,label,act){return `<div class="ph-stop"><div class="row between"><strong>${esc(addr(r,n))}</strong><span>1 parcel</span></div><div class="row between"><small>${esc(nameOf(r,n))}</small><small>${barcode(r,n)}</small></div><div class="row between"><small>${i*3} min arrival</small><strong>Stop: ${n}</strong></div>${act==="open"&&i>0?`<small>Up next. The app sets the order.</small>`:`<button type="button" class="btn sm" data-ph="${act}" data-n="${n}" aria-label="${label} stop ${n}">${label}</button>`}</div>`}
+function phDeliveries(r){
+ const att=r.done+r.failed,todo=r.stops-att,und=r.fl.length;
+ const tabs=[["todo",`To do (${todo}/${r.stops})`],["undel",`Undeliverable (${und}/${r.stops})`],["done",`Successful (${r.done}/${r.stops})`]];
+ let list="";
+ if(phTab==="todo"){const ns=[];for(let i=1;i<=Math.min(3,todo);i++)ns.push(att+i);list=ns.length?ns.map((n,i)=>stopCard(r,n,i,"Open","open")).join(""):`<p class="empty">Every stop has been attempted.</p>`}
+ else if(phTab==="undel")list=und?r.fl.map(n=>stopCard(r,n,0,"Retry","retry")).join("")+`<p class="sub">Every undeliverable parcel must be back at the station within 48 hours.</p>`:`<p class="empty">No undeliverable parcels.</p>`;
+ else list=`<p class="empty">${r.done} stop${r.done===1?"":"s"} delivered${hideDone?" (hidden: Hide delivered packages is on)":""}.</p>`;
+ return `<h3 style="font-size:.95rem;margin-bottom:.1rem">Deliveries</h3><p class="sub ph-id" style="margin:0 0 .5rem">${routeLabel(r)}</p><div class="ph-tabs" role="group" aria-label="Delivery lists">${tabs.map(t=>`<button type="button" data-pht="${t[0]}" ${phTab===t[0]?'aria-current="true" class="on"':""}>${t[1]}</button>`).join("")}</div>${list}<div class="row" style="margin-top:.7rem"><button type="button" class="btn ghost sm" data-st="auto">Demo shortcut: finish the next 10 stops</button></div><button type="button" class="btn" style="width:100%;margin-top:.7rem" data-ph="end">End Delivery</button>`}
+function phMap(r){
+ const att=r.done+r.failed,ns=[];for(let i=1;i<=Math.min(8,r.stops-att);i++)ns.push(att+i);
+ const pts=ns.map(n=>[30+((n*53+rnum(r)*7)%300),30+((n*89+rnum(r)*13)%160)]);
+ return `<h3 style="font-size:.95rem">Map view</h3><svg viewBox="0 0 360 220" role="img" aria-label="Route map showing the next ${ns.length} stops in order" style="width:100%;background:#eef3ea;border-radius:10px"><polyline fill="none" stroke="#2563eb" stroke-width="3" points="${pts.map(p=>p.join(",")).join(" ")}"/>${pts.map((p,i)=>`<g><circle cx="${p[0]}" cy="${p[1]}" r="13" fill="#2563eb"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${ns[i]}</text></g>`).join("")}</svg><p class="sub">Made-up positions. The real app draws the optimized route on a street map.</p><button type="button" class="btn ghost sm" data-ph="home">Back</button>`}
+/* Search Parcel: scan with the camera (simulated) or type the parcel code */
+function findParcel(r,code){
+ const m=/^DM(\d+)-(\d{4})$/i.exec(code.trim());if(!m)return{err:"That doesn't look like a parcel code. Codes look like DM101-0005."};
+ const n=+m[2];if(+m[1]!==rnum(r)||n<1||n>r.stops)return{err:"That parcel isn't on your route."};
+ const att=r.done+r.failed,status=r.fl.includes(n)?"Undeliverable":n<=att?"Delivered":"To do";
+ return{n,status,addr:addr(r,n),name:nameOf(r,n)}}
+function phSearch(r){
+ const res=phResult?(phResult.err?`<div class="alert">${esc(phResult.err)}</div>`:`<div class="ph-stop"><strong>${esc(phResult.addr)}</strong><div class="row between"><small>${esc(phResult.name)}</small><strong>Stop: ${phResult.n}</strong></div><span class="pill ${phResult.status==="Delivered"?"ok":phResult.status==="Undeliverable"?"bad":"info"}">${phResult.status}</span></div>`):"";
+ return `<h3 style="font-size:.95rem">Search parcel</h3><div class="ph-scan" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="row"><button type="button" class="btn" data-ph="scansearch">Scan a parcel</button><span class="sub" style="margin:0">or type the code</span></div><div class="row" style="margin:.6rem 0"><label for="phq" class="sr-only">Parcel code</label><input id="phq" placeholder="DM${rnum(r)}-0005" value="${esc(phQuery)}" maxlength="12" style="flex:1;min-width:0"><button type="button" class="btn ghost sm" data-ph="searchgo">Search</button></div>${res}`}
+function phProfile(r){
+ const d=drv(r.driver);
+ return `<h3>${esc(d.name)}</h3><p class="sub">Demo station · made-up profile</p>
+ <div class="step"><span>Hide delivered packages</span><button type="button" class="btn sm ${hideDone?"":"ghost"}" data-ph="hide" role="switch" aria-checked="${hideDone}" aria-label="Hide delivered packages">${hideDone?"On":"Off"}</button></div>
+ <div class="step"><span>Delivery statistics<br><small>Today: ${r.done} delivered, ${r.failed} undeliverable, ${r.retried} on retry</small></span></div>
+ <div class="step"><span>Scan To Route<br><small>Scan parcels onto your route when you sort at the station.</small></span></div>
+ <div class="step"><span>Quick Scan<br><small>Create a new route instantly from scanned parcels. A helper uses this when a manager sends a rescue.</small></span></div>`}
+function stopUI(r){
+ const t=curTarget(r),n=t.n,b=blockOf(r,n),ready=stopSt.scan&&stopSt.p.every(Boolean);
+ const step=(k,label,on,btnLabel,extra)=>`<div class="step ${on?"done":""}"><span>${label}</span><span class="row">${extra||""}<button type="button" class="btn sm ${on?"ghost":""}" data-st="${k}" aria-label="${esc(label)}${on?" (done)":""}">${on?btnLabel[1]:btnLabel[0]}</button></span></div>`;
+ return `<button type="button" class="linkbtn" data-ph="deliveries">‹ Back to list</button><p class="sub" style="margin:.3rem 0 0">${t.retry?`Retrying stop ${n} (undeliverable earlier)`:`Stop ${n} of ${r.stops}`} · block ${b?b.id:"—"}</p><h3>${esc(addr(r,n))}</h3><p class="sub">${esc(nameOf(r,n))} · parcel ${barcode(r,n)}</p>
+ ${stopSt.msg?`<div class="alert">${esc(stopSt.msg)}</div>`:""}
+ ${step("scan","1. Scan the parcel",stopSt.scan,["Scan","Scanned ✓"])}
+ ${step("p0","2. Photo of the parcel",stopSt.p[0],["Take photo","Taken ✓"])}
+ ${step("p1","3. Photo of the address (mailbox or door number)",stopSt.p[1],["Take photo","Taken ✓"])}
+ ${step("p2","4. Photo of the parcel where you left it",stopSt.p[2],["Take photo","Taken ✓"],`<select id="appplace" aria-label="Where you left the parcel">${PLACES.map(p=>`<option ${p===(stopSt.place||PLACES[0])?"selected":""}>${p}</option>`).join("")}</select>`)}
+ <div class="row" style="margin-top:.6rem"><button type="button" class="btn" data-st="deliver" ${ready?"":"disabled"}>Complete delivery</button>${ready?"":'<small class="sub" style="margin:0">Scan and take all three photos first.</small>'}</div>
+ <div class="row" style="margin-top:.8rem"><select id="appfail" aria-label="Reason you can't deliver">${FAIL_REASONS.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="btn ghost sm" data-st="fail">Can't deliver</button></div>`}
+/* which parcel the driver is working on: a retry of an undeliverable parcel they still hold, or the next stop (the app sets the order) */
+function curTarget(r){return stopSt.retry&&r.fl.includes(stopSt.n)?{n:stopSt.n,retry:true}:{n:r.done+r.failed+1,retry:false}}
+const resetStop=()=>{stopSt={scan:false,p:[false,false,false],msg:"",retry:false}};
+$("#pane").addEventListener("click",async e=>{
+ const r=S.routes.find(x=>x.driver===appDriver);if(!r||tab!=="app")return;
+ const pht=e.target.closest("button[data-pht]");if(pht){phTab=pht.dataset.pht;return draw()}
+ const ph=e.target.closest("button[data-ph]");
+ if(ph){const a=ph.dataset.ph;
+  if(a==="home"||a==="deliveries"||a==="map"||a==="search"||a==="profile"){phScr=a;if(a==="deliveries")resetStop();return draw()}
+  if(a==="hide"){hideDone=!hideDone;return draw()}
+  if(a==="accept"){if(!r.accepted&&r.stops>0){r.accepted=true;save();say(true,`You accepted ${routeLabel(r)}.`)}return draw()}
+  if(a==="decline"){if(r.accepted||r.stops<1)return;const d=drv(r.driver);r.driver=null;r.state="open";r.offered=false;r.accepted=false;r.sorted=false;r.loaded=false;S.exc.push({id:++S.seq,t:"Driver unavailable",route:r.id,note:`${d.name} declined ${r.id}; it needs another driver`,st:"open",at:fmt(S.sim)});save();say(true,`You declined ${routeLabel(r)}. The manager will assign another driver.`);return draw()}
+  if(a==="load"){if(r.sorted&&!r.loaded&&!inField(r)&&r.state!=="complete"){r.loaded=true;save();say(true,`${r.id}: your parcels are loaded into your vehicle.`)}return draw()}
+  if(a==="start"){if(r.accepted&&r.sorted&&r.loaded&&(r.state==="dispatched"||r.state==="running")){if(r.state==="dispatched")r.off=S.sim;r.state="running";r.manual=true;resetStop();phScr="deliveries";save();say(true,`You're driving ${r.id}. Work the stops from the list.`)}return draw()}
+  if(a==="open"){resetStop();phScr="stop";return draw()}
+  if(a==="retry"){const n=+ph.dataset.n;if(r.fl.includes(n)){stopSt={scan:false,p:[false,false,false],msg:"",retry:true,n};phScr="stop";say(true,`Retrying stop ${n}. Scan the parcel and retake the three photos.`)}return draw()}
+  if(a==="scansearch"){const n=r.done+r.failed+1;phQuery=n<=r.stops?barcode(r,n):barcode(r,r.stops||1);phResult=findParcel(r,phQuery);return draw()}
+  if(a==="searchgo"){phQuery=($("#phq")||{}).value||"";phResult=findParcel(r,phQuery);return draw()}
+  if(a==="end"){if(!r.manual||r.state!=="running")return;const un=r.stops-r.done-r.failed,und=r.fl.length;
+   if(!await ui.confirm("End delivery?",`${un} stop${un===1?"":"s"} not attempted and ${und} undeliverable parcel${und===1?"":"s"} must be returned to the station within 48 hours.`,"End delivery"))return;
+   if(r.state!=="running")return;r.state="complete";r.fl=[];phScr="home";save();say(true,`${r.id} ended. ${retCount(r)} parcel${retCount(r)===1?"":"s"} to return to the station.`);return draw()}
+ }
+ if(e.target.id==="appsort"){if(S.truck&&r.accepted&&r.stops>0&&!r.sorted&&!inField(r)&&r.state!=="complete"){r.sorted=true;save();say(true,`${r.id}: ${r.pk} parcels scanned to your route.`);draw()}return}
+ const b=e.target.closest("button[data-st]");if(!b||!r.manual||r.state!=="running")return;
+ const d=drv(r.driver),t=curTarget(r),n=t.n,k=b.dataset.st,sel=$("#appplace");if(sel)stopSt.place=sel.value;
+ if(k==="scan"){stopSt.scan=true;stopSt.msg="";return draw()}
+ if(k==="p0"||k==="p1"||k==="p2"){const i=+k[1];
+  if(Math.random()<.03){r.pod++;stopSt.p[i]=false;stopSt.msg="The app flagged that photo (blurry, too dark, or taken in the wrong place). Please retake it.";save();return draw()}   // automatic photo check
+  stopSt.p[i]=true;stopSt.msg="";return draw()}
+ if(k==="deliver"){if(!(stopSt.scan&&stopSt.p.every(Boolean)))return;
+  if(t.retry){r.fl.splice(r.fl.indexOf(n),1);r.failed--;r.done++;r.retried++}else r.done++;      // a retried parcel becomes a delivery (but not a first-attempt success)
+  const where=stopSt.place||PLACES[0];resetStop();phScr="deliveries";if(t.retry&&!r.fl.length)phTab="todo";   // once the last undeliverable parcel is cleared, go back to the stops still to do
+  save();say(true,`${t.retry?"Retry":"Stop"} ${n} delivered (${where}).`);return draw()}
+ if(k==="fail"){const reason=$("#appfail").value;if(!FAIL_REASONS.includes(reason))return;
+  if(t.retry){resetStop();phScr="deliveries";save();say(true,`Still can't deliver stop ${n} (${reason}). It stays under Undeliverable; return it to the station within 48 hours.`);return draw()}
+  r.failed++;r.fl.push(n);if(r.firstFail===null)r.firstFail=S.sim;S.exc.push({id:++S.seq,t:reason,route:r.id,note:`Failed attempt at stop ${n} (${d.name})`,st:"open",at:fmt(S.sim)});resetStop();phScr="deliveries";save();say(true,`Stop ${n} moved to Undeliverable: ${reason}. Retry it, or return it to the station within 48 hours.`);return draw()}
+ if(k==="auto"){let c=0;while(c<10&&r.state==="running"&&r.done+r.failed<r.stops){oneStop(r,d,r.done+r.failed+1);c++}resetStop();save();say(true,`Finished ${c} stops. ${r.done+r.failed}/${r.stops} attempted.`);return draw()}
+});
+
+/* ---------- exceptions ---------- */
+function vExc(){
+ $("#pane").innerHTML=`<div class="card"><h2>Log an exception</h2><div class="row"><select id="er" aria-label="Route"><option>—</option>${S.routes.map(r=>`<option>${r.id}</option>`).join("")}</select><select id="et" aria-label="Type">${EXC_TYPES.map(t=>`<option>${t}</option>`).join("")}</select><input id="en" placeholder="Short note" maxlength="100" style="flex:1;min-width:180px" aria-label="Note"><button class="btn" id="eadd" type="button">Add</button></div></div>
+ <div class="card"><h2>Exceptions log</h2><div class="tw"><table><thead><tr><th>When</th><th>Route</th><th>Type</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>${S.exc.slice().reverse().map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.route)}</td><td>${esc(x.t)}</td><td style="white-space:normal;min-width:220px">${esc(x.note)}</td><td><span class="pill ${x.st==="open"?"warn":"ok"}">${x.st==="open"?"Open":"Resolved"}</span></td><td>${x.st==="open"?`<button class="btn ghost sm" data-r="${x.id}" aria-label="${x.t==="POD flagged"?"Mark photo verified for":"Resolve"} ${esc(x.t)} on ${esc(x.route)}">${x.t==="POD flagged"?"Mark verified":"Resolve"}</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">No exceptions.</td></tr>'}</tbody></table></div></div>`;
+}
+/* Rescue: a manager can send a free, cleared driver to help. The helper quick-scans some of the remaining parcels; those stops are added to the helper's rescue route and removed from the original route. */
+async function rescue(rid){
+ const r=S.routes.find(x=>x.id===rid);if(!r||r.state!=="running")return;
+ const free=()=>S.drivers.find(d=>dState(d)==="cleared"&&!S.routes.some(x=>x.driver===d.id)),left=()=>r.stops-r.done-r.failed;
+ const helper=free();
+ if(!helper){say(false,"No cleared, free driver is available to help. Spot-scan a driver first.");return draw()}
+ if(left()<2){say(false,`${r.id} has only ${left()} stop left, so there is nothing to hand over.`);return draw()}
+ /* The helper decides how many stops to take (talking it over with the manager); the number the helper quick-scans is what actually moves. */
+ const txt=await ui.prompt(`Send ${helper.name} to help ${r.id}?`,"How many stops did the helper quick-scan?","Send rescue",{body:`${left()} stops remain on ${r.id}. The manager and helper agree this by talking, and the number the helper quick-scans is what moves to the helper's route.`});
+ if(txt===null)return;
+ const N=Math.floor(Number(String(txt).trim()));
+ const h=free();if(!h||r.state!=="running"){say(false,"Things changed while you were deciding. Try again.");return draw()}   // re-check after the dialog
+ if(!Number.isFinite(N)||N<1||N>left()){say(false,`Enter a whole number from 1 to ${left()}.`);return draw()}
+ const pkMove=Math.round(N*r.pk/r.stops),id="R-"+(Math.max(...S.routes.map(x=>+x.id.slice(2)))+1);
+ S.routes.push({id,zone:"Rescue "+r.id,stops:N,pk:pkMove,off:S.sim,driver:h.id,state:"running",done:0,failed:0,sorted:true,loaded:true,offered:true,accepted:true,mph:r.mph,pod:0,scanMiss:0,retIn:false,manual:false,win:Math.max(30,estMin(N,r.mph)),xfer:N,xferPk:pkMove,parent:r.id,fl:[],retried:0,firstFail:null});
+ r.xfer-=N;r.xferPk-=pkMove;recalc();closeIfDone(r);   // if the helper took everything that was left, the original route ends
+ S.exc.push({id:++S.seq,t:"Manager check-in",route:r.id,note:`Sent rescue: ${h.name} quick-scanned ${N} parcels from ${r.id}; moved to ${id}`,st:"resolved",at:fmt(S.sim)});
+ save();say(true,`${h.name} is helping on ${r.id}. ${N} stops moved to rescue route ${id}; ${r.id} now has ${r.stops} stops.`);draw()}
+$("#pane").addEventListener("click",async e=>{
+ const ck=e.target.closest("button[data-chk]");if(ck){const r=S.routes.find(x=>x.id===ck.dataset.chk);if(r&&r.state==="running"){const d=drv(r.driver);S.exc.push({id:++S.seq,t:"Manager check-in",route:r.id,note:`Checked in with ${d.name}: ${r.done+r.failed}/${r.stops} stops attempted, ${r.fl.length} failed parcel${r.fl.length===1?"":"s"} held`,st:"resolved",at:fmt(S.sim)});save();say(true,`You checked in with ${d.name} on ${r.id}. Logged in Exceptions.`);draw()}return}
+ const rs=e.target.closest("button[data-rescue]");if(rs){await rescue(rs.dataset.rescue);return}
+ const rt=e.target.closest("button[data-ret]");if(rt){const r=S.routes.find(x=>x.id===rt.dataset.ret);if(r&&r.state==="complete"&&!r.retIn&&retCount(r)>0){r.retIn=true;save();say(true,`${r.id}: ${retCount(r)} returned parcels checked in at the station.`);draw()}return}
+ const r=e.target.closest("button[data-r]");if(r){const x=S.exc.find(q=>q.id===+r.dataset.r);if(x){x.st="resolved";save();draw()}return}
+ if(e.target.id==="eadd"){const n=$("#en").value.trim();if(!n){say(false,"Add a short note describing the exception.");return}S.exc.push({id:++S.seq,t:$("#et").value,route:$("#er").value,note:n,st:"open",at:fmt(S.sim)});save();say(true,"Exception logged.");draw()}
+});
+
+/* ---------- simulation ---------- */
+function tick(){
+ S.sim=Math.min(END,S.sim+10);
+ S.routes.forEach(r=>{
+  if(r.state==="dispatched"&&S.sim>=r.off)r.state="running";
+  if(r.state!=="running"||r.manual)return;       // a route a person is driving in the phone view is not simulated
+  const d=drv(r.driver),target=Math.min(r.stops,Math.round(r.stops*Math.min(1,(S.sim-r.off)/r.win*d.speed)));
+  let cur=r.done+r.failed;
+  while(cur<target){cur++;oneStop(r,d,cur)}
+  closeIfDone(r);
+ });
+ if(S.sim>=END){S.routes.forEach(r=>{if(r.state==="running"){r.state="complete";r.fl=[];const left=r.stops-r.done-r.failed;if(left>0)S.exc.push({id:++S.seq,t:"Package not loaded",route:r.id,note:`${left} stops not completed by end of shift; packages returned to station`,st:"open",at:fmt(S.sim)})}});stop()}
+ save();chrome();
+ /* The live tab refreshes every tick. Tabs with controls are never re-rendered while one of their controls has focus, so typing, focus and clicks are never interrupted. */
+ if(pressing)return;   // never replace the page while someone is mid-click
+ if(tab==="live"||((tab==="dispatch"||tab==="score"||tab==="app")&&!$("#pane").contains(document.activeElement)))view();
+}
+let pressing=false;
+$("#pane").addEventListener("pointerdown",()=>{pressing=true});
+document.addEventListener("pointerup",()=>{pressing=false});document.addEventListener("pointercancel",()=>{pressing=false});
+function stop(){if(timer){clearInterval(timer);timer=null}}
+$("#run").onclick=()=>{
+ if(timer){stop();return draw()}
+ if(S.sim>=END){stop();S=seed();save();flash=null;chkDriver=null;appDriver=null;resetStop();phScr="home";phTab="todo";phResult=null;tab="dispatch";return draw()}  // a new day starts with every driver needing a fresh door spot-scan
+ if(!S.routes.some(r=>r.state==="dispatched"||r.state==="running")){say(false,"Dispatch at least one route first (or use Quick demo setup).");tab="dispatch";return draw()}
+ flash=null;tab="live";timer=setInterval(tick,700);tick();
+};
+$("#quick").onclick=()=>{
+ stop();S=seed();chkDriver=null;chkDraft={};appDriver=null;resetStop();phScr="home";phTab="todo";phResult=null;flash=null;
+ S.truck="07:20";
+ S.drivers.forEach((d,i)=>{d.check=i===5?{at:"07:52",fails:[ITEMS[0][0]],ok:false}:{at:"07:5"+Math.min(i,9),fails:[],ok:true}});
+ const cleared=S.drivers.filter(d=>d.check.ok);
+ /* no fixed start times: each driver leaves when their route is ready, so the demo's routes are ready at different times */
+ S.routes.slice(0,7).forEach((r,i)=>{r.driver=cleared[i].id;r.offered=true;r.accepted=true;r.sorted=true;r.loaded=true;r.off=[0,10,10,20,30,40,50][i];r.state="dispatched"});
+ S.exc.push({id:++S.seq,t:"Driver unavailable",route:"—",note:"Farah Khan: a sampled parcel belonged to another route at the door spot-scan (not cleared)",st:"open",at:"07:55"});
+ save();tab="dispatch";say(true,`Demo ready: the truck arrived at 07:20 and drivers sorted their parcels. Farah Khan failed the door spot-scan (a parcel from another route) and is not cleared; ${cleared[7].name} is the cleared standby. 7 routes dispatched. Press Start day.`);draw();
+};
+draw();
+</script>
+</body>
+</html>

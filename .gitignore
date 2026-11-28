@@ -1,0 +1,18 @@
+# Editor and local-only files: keep these out of the public repo
+*.code-workspace
+.vscode/
+.claude/
+
+# Never publish secrets or databases
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.pgdump
+*.enc
+*token*
+
+# OS junk
+Thumbs.db
+.DS_Store

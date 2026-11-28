@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Franchise Invoice Import &amp; Ledger — Live Demo</title>
+<meta name="description" content="Interactive demo of a multi-tenant accounts payable portal: CSV staging, deduplication, approvals, and a role-scoped ledger.">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#5b6678;--line:#cbd5e1;--brand:#4f46e5;--brand-d:#4338ca;--ok:#166534;--okbg:#dcfce7;--warn:#92400e;--warnbg:#fef3c7;--bad:#991b1b;--badbg:#fee2e2}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
+  button,select,input{font:inherit}
+  .banner{background:#0f172a;color:#e2e8f0;font-size:.82rem;padding:.5rem 1rem;display:flex;gap:.75rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .banner a{color:#a5b4fc}
+  .banner button{background:transparent;border:1px solid #475569;color:#e2e8f0;border-radius:6px;padding:.2rem .6rem;cursor:pointer}
+  header.top{background:var(--card);border-bottom:1px solid var(--line);padding:.8rem 1.25rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+  header.top h1{font-size:1.05rem}
+  .who{display:flex;align-items:center;gap:.6rem;font-size:.88rem}
+  .pill{display:inline-block;border-radius:999px;padding:.1rem .6rem;font-size:.72rem;font-weight:700;border:1px solid transparent}
+  .pill.ok{background:var(--okbg);color:var(--ok);border-color:#86efac}
+  .pill.warn{background:var(--warnbg);color:var(--warn);border-color:#fcd34d}
+  .pill.bad{background:var(--badbg);color:var(--bad);border-color:#fca5a5}
+  .pill.role{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}
+  .btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:.5rem .9rem;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--brand-d)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#f8fafc}
+  .btn.danger{background:#dc2626}.btn.danger:hover{background:#b91c1c}
+  .btn.sm{padding:.3rem .65rem;font-size:.82rem}
+  main{max-width:1100px;margin:0 auto;padding:1.25rem}
+  nav.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+  nav.tabs button{background:transparent;border:1px solid transparent;border-radius:8px;padding:.45rem .9rem;cursor:pointer;color:var(--muted);font-weight:600}
+  nav.tabs button.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;margin-bottom:1rem}
+  .card h2{font-size:1.05rem}
+  .card .sub{color:var(--muted);font-size:.86rem;margin:.15rem 0 .9rem}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .row.between{justify-content:space-between}
+  select,input[type=text]{border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;background:#fff;color:var(--ink)}
+  .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;white-space:nowrap}
+  th{background:#f1f5f9;font-weight:700}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr:nth-child(even) td{background:#f8fafc}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-bottom:1rem}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem}
+  .stat b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:.8rem}
+  .login{max-width:640px;margin:2.5rem auto}
+  .acct{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;margin-bottom:.55rem;cursor:pointer}
+  .acct:hover{border-color:var(--brand);background:#eef2ff}
+  .acct small{display:block;color:var(--muted)}
+  .note{background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:.6rem .8rem;font-size:.85rem;color:#3730a3;margin-bottom:.9rem}
+  .err{background:var(--badbg);border:1px solid #fca5a5;color:var(--bad);border-radius:8px;padding:.6rem .8rem;font-size:.85rem;margin-top:.7rem}
+  .okmsg{background:var(--okbg);border:1px solid #86efac;color:var(--ok);border-radius:8px;padding:.6rem .8rem;font-size:.85rem;margin-top:.7rem}
+  textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:.6rem;font:.82rem/1.5 ui-monospace,Consolas,monospace}
+  .hide{display:none!important}
+  .empty{color:var(--muted);font-size:.9rem;padding:.6rem 0}
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:1rem;text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:.7rem}
+  .drop.over{border-color:var(--brand);background:#eef2ff}
+  .pager{display:flex;justify-content:space-between;align-items:center;margin-top:.7rem;color:var(--muted);font-size:.85rem}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}
+  @media (max-width:600px){main{padding:.8rem}}
+</style>
+<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f172a">
+</head>
+<body>
+<div class="banner">
+  <span><strong>Live demo</strong> — runs entirely in your browser with sample data. Nothing is uploaded or stored on a server.</span>
+  <span><button id="reset" type="button">Reset demo data</button> · <a href="https://github.com/Midastouch8k/invoice-import">Source on GitHub</a></span>
+</div>
+
+<main id="loginView" class="login">
+  <div class="card">
+    <h1 style="font-size:1.05rem">Sign in to the demo</h1>
+    <p class="sub">Meridian Franchise Group · 3 locations · pick a role to see how access changes. No password needed here.</p>
+    <div id="acctList"></div>
+    <div class="note">The real app uses JWT sessions and bcrypt-hashed passwords with an Express + Prisma + PostgreSQL backend, and also defines a FRANCHISEE role that this demo doesn't use. This page reproduces its core behavior with the same seeded dataset.</div>
+  </div>
+</main>
+
+<div id="appView" class="hide">
+  <header class="top">
+    <h1>Invoice Import &amp; Ledger</h1>
+    <div class="who">
+      <span id="whoName"></span><span class="pill role" id="whoRole"></span>
+      <button class="btn ghost sm" id="logout" type="button">Switch user</button>
+    </div>
+  </header>
+  <main>
+    <nav class="tabs" id="tabs"></nav>
+    <section id="pane"></section>
+  </main>
+</div>
+<footer>Portfolio demo by Michael Tucker · React · Express · Prisma · PostgreSQL (this page is a client-side simulation)</footer>
+
+<script src="../shared.js"></script>
+<script>
+"use strict";
+/* ---------- Seed data (mirrors server/prisma/seed.ts) ---------- */
+const LOCATIONS=[{id:"loc-downtown",code:"DT-101",name:"Downtown Flagship"},{id:"loc-riverside",code:"RV-102",name:"Riverside Plaza"},{id:"loc-airport",code:"AR-103",name:"Airport Concourse B"}];
+const ALL=LOCATIONS.map(l=>l.id);
+const USERS=[
+ {id:"usr-michael",name:"Michael Tucker",email:"michael.tucker@meridianfg.com",role:"HQ_ADMIN",loc:ALL,blurb:"Full organization oversight"},
+ {id:"usr-marcus",name:"Marcus Lee",email:"marcus.lee@meridianfg.com",role:"REGIONAL_MANAGER",loc:ALL,blurb:"Multi-store review and approval"},
+ {id:"usr-priya",name:"Priya Raman",email:"priya.raman@meridianfg.com",role:"AP_CLERK",loc:["loc-downtown"],blurb:"Uploads and approvals for Downtown only"},
+ {id:"usr-tom",name:"Tom Okafor",email:"tom.okafor@meridianfg.com",role:"AP_CLERK",loc:["loc-riverside","loc-airport"],blurb:"Riverside and Airport only"},
+ {id:"usr-elena",name:"Elena Vasquez",email:"elena.vasquez@meridianfg.com",role:"AUDITOR",loc:ALL,blurb:"Read-only ledger and audit access"}
+];
+const VENDORS={pcf:["Pacific Crest Foodservice","ap@pacificcrestfood.com"],sjs:["Summit Janitorial Services","accounts@summitjanitorial.com"],bcu:["Bright Current Utilities","billing@brightcurrent.com"],hpp:["Harbor Point Packaging","ap@harborpointpack.com"],crc:["Cascade Refrigeration Co.","service@cascaderefrig.com"]};
+const R=(n,v,a,d,s,why)=>({invoiceNumber:n,vendor:VENDORS[v][0],vendorEmail:VENDORS[v][1],amount:a,date:d,status:s,rejectReason:why||null});
+function seed(){
+ const b1=[["PCF-10458","842.17","2026-10-14"],["PCF-10459","1290.05","2026-10-16"],["PCF-10460","517.63","2026-10-18"],["PCF-10461","2210.40","2026-10-19"],["PCF-10462","936.88","2026-10-20"],["PCF-10463","1560.25","2026-10-21"],["PCF-10464","748.99","2026-10-22"],["PCF-10465","1875.60","2026-10-23"],["PCF-10466","421.35","2026-10-24"],["PCF-10467","1102.73","2026-10-25"]].map(r=>R(r[0],"pcf",r[1],r[2],"APPROVED"));
+ b1.push(R("PCF-10468","pcf","640.00","2026-10-26","REJECTED","Amount does not match purchase order PO-8841 — escalated to AP manager"));
+ b1.push(R("PCF-10469","pcf","340.00","2026-10-27","REJECTED","Duplicate invoice number on vendor statement — verify with Pacific Crest AP"));
+ const b2=[["SJS-2210","685.00","2026-10-26","APPROVED"],["SJS-2211","412.50","2026-10-28","APPROVED"],["SJS-2212","903.75","2026-10-30","APPROVED"],["SJS-2213","540.20","2026-11-01","APPROVED"],["SJS-2214","725.00","2026-11-02","APPROVED"],["SJS-2215","488.35","2026-11-03","PENDING"],["SJS-2216","1176.90","2026-11-04","PENDING"],["SJS-2217","352.60","2026-11-05","PENDING"]].map(r=>R(r[0],"sjs",r[1],r[2],r[3]));
+ const b3=[["HPP-3391","214.80","2026-10-29"],["HPP-3392","673.45","2026-10-31"],["HPP-3393","1092.10","2026-11-02"],["HPP-3394","388.75","2026-11-04"],["HPP-3395","1540.00","2026-11-06"],["HPP-3396","265.20","2026-11-08"]].map(r=>R(r[0],"hpp",r[1],r[2],"PENDING"));
+ const b4=[R("CRC-5567","crc","1180.00","2026-11-04","PENDING"),R("BCU-77031","bcu","612.44","2026-11-05","PENDING"),R("HPP-3397","hpp","458.90","2026-11-06","PENDING"),R("PCF-10470","pcf","1378.30","2026-11-07","PENDING"),R("CRC-5568","crc","296.75","2026-11-09","PENDING"),R("BCU-77032","bcu","208.19","2026-11-10","PENDING")];
+ const batches=[
+  {id:"bat-1028",file:"pacific-crest-1028.csv",loc:"loc-downtown",by:"usr-priya",at:"2026-10-28 14:32",fails:[{row:7,error:"Missing invoice_number"},{row:11,error:"Amount must be greater than zero"}],rows:b1},
+  {id:"bat-1104",file:"summit-janitorial-1104.csv",loc:"loc-riverside",by:"usr-tom",at:"2026-11-04 09:15",fails:[{row:6,error:'Unrecognized date "11/31/2026" (use YYYY-MM-DD or M/D/YYYY)'}],rows:b2},
+  {id:"bat-1110",file:"harbor-point-1110.csv",loc:"loc-airport",by:"usr-tom",at:"2026-11-10 16:48",fails:[],rows:b3},
+  {id:"bat-1112",file:"mixed-vendors-1112.csv",loc:"loc-downtown",by:"usr-priya",at:"2026-11-12 11:05",fails:[{row:4,error:"Negative amounts are not supported (use a credit memo process)"}],rows:b4}
+ ];
+ const audit=[];
+ const A=(at,actor,action,detail,loc)=>audit.push({at,actor,action,detail,loc});
+ A("2026-10-28 14:32","usr-priya","INVOICES_UPLOADED","pacific-crest-1028.csv — 12 staged, 2 failed","loc-downtown");
+ A("2026-10-29 10:12","usr-priya","INVOICES_APPROVED","10 approved from pacific-crest-1028.csv","loc-downtown");
+ A("2026-10-29 10:14","usr-priya","INVOICES_REJECTED","2 rejected — PO mismatch / duplicate on statement","loc-downtown");
+ A("2026-11-04 09:15","usr-tom","INVOICES_UPLOADED","summit-janitorial-1104.csv — 8 staged, 1 failed","loc-riverside");
+ A("2026-11-05 08:47","usr-tom","INVOICES_APPROVED","5 approved from summit-janitorial-1104.csv","loc-riverside");
+ A("2026-11-10 16:48","usr-tom","INVOICES_UPLOADED","harbor-point-1110.csv — 6 staged","loc-airport");
+ A("2026-11-12 11:05","usr-priya","INVOICES_UPLOADED","mixed-vendors-1112.csv — 6 staged, 1 failed","loc-downtown");
+ return {batches,audit};
+}
+const KEY="invoice-demo-v1";
+let state=load();
+/* Saved data must match the expected shape; anything else (old version, hand-edited, corrupt) falls back to the sample set. */
+function valid(s){const str=x=>typeof x==="string",num=x=>typeof x==="number"&&Number.isFinite(x);
+ return !!s&&Array.isArray(s.audit)&&Array.isArray(s.batches)
+  &&s.audit.every(a=>a&&str(a.at)&&str(a.actor)&&str(a.action)&&str(a.detail)&&(a.loc===undefined||LOCATIONS.some(l=>l.id===a.loc)))
+  &&s.batches.every(b=>b&&str(b.id)&&/^[\w-]+$/.test(b.id)&&str(b.file)&&str(b.at)&&str(b.by)&&LOCATIONS.some(l=>l.id===b.loc)&&(b.dups===undefined||num(b.dups))
+   &&Array.isArray(b.fails)&&b.fails.every(f=>f&&num(f.row)&&str(f.error))
+   &&Array.isArray(b.rows)&&b.rows.every(r=>r&&str(r.invoiceNumber)&&str(r.vendor)&&str(r.vendorEmail)&&str(r.amount)&&/^\d+(\.\d{2})?$/.test(r.amount)&&str(r.date)&&["PENDING","APPROVED","REJECTED"].includes(r.status)&&(r.rejectReason===null||r.rejectReason===undefined||str(r.rejectReason))))}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))return s}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+let me=null,tab="ledger",flash=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const locOf=id=>LOCATIONS.find(l=>l.id===id);
+const userOf=id=>USERS.find(u=>u.id===id);
+const ROLE_LABEL={HQ_ADMIN:"HQ Admin",REGIONAL_MANAGER:"Regional Manager",AP_CLERK:"AP Clerk",AUDITOR:"Auditor"};
+const canWrite=()=>me.role!=="AUDITOR";
+const inScope=l=>me.loc.includes(l);
+const ledger=()=>state.batches.filter(b=>inScope(b.loc)).flatMap(b=>b.rows.filter(r=>r.status==="APPROVED").map(r=>({...r,loc:b.loc,batch:b.file})));
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())};
+
+/* ---------- Login ---------- */
+function renderLogin(){
+ $("#acctList").innerHTML=USERS.map(u=>`<button class="acct" data-id="${u.id}" type="button"><span><strong>${esc(u.name)}</strong> <span class="pill role">${ROLE_LABEL[u.role]}</span><small>${esc(u.email)} · ${esc(u.blurb)}</small></span><span aria-hidden="true">→</span></button>`).join("");
+}
+$("#acctList").addEventListener("click",e=>{const b=e.target.closest(".acct");if(!b)return;me=userOf(b.dataset.id);tab="ledger";flash=null;enter()});
+$("#logout").onclick=()=>{me=null;$("#appView").classList.add("hide");$("#loginView").classList.remove("hide")};
+$("#reset").onclick=async()=>{if(!await ui.confirm("Reset demo data?","This restores the original sample invoices and removes anything you added.","Reset"))return;state=seed();save();flash=null;lf={loc:"",status:"ALL",q:"",page:1};if(me)draw()};
+function enter(){lf={loc:"",status:"ALL",q:"",page:1};$("#loginView").classList.add("hide");$("#appView").classList.remove("hide");$("#whoName").textContent=me.name;$("#whoRole").textContent=ROLE_LABEL[me.role];draw()}
+
+/* ---------- Shell ---------- */
+function draw(){ui.keepFocus(render)} // re-render, then restore keyboard focus to the equivalent control
+function render(){
+ const keep=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.t:null;
+ const tabs=[["ledger","Ledger"],["staging","Staging review"],["upload","Upload CSV"],["batches","Import batches"],["audit","Audit trail"]];
+ $("#tabs").innerHTML=tabs.map(t=>`<button type="button" data-t="${t[0]}" ${tab===t[0]?'class="on" aria-current="true"':""}>${t[1]}</button>`).join("");
+ ({ledger:drawLedger,staging:drawStaging,upload:drawUpload,batches:drawBatches,audit:drawAudit})[tab]();
+ if(keep){const b=document.querySelector(`#tabs button[data-t="${keep}"]`);if(b)b.focus()}
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;flash=null;draw()});
+const flashHtml=()=>{if(!flash)return"";if(!flash.said){flash.said=true;ui.announce(flash.msg)}return `<div class="${flash.ok?"okmsg":"err"}">${esc(flash.msg)}</div>`}; // announced once through the persistent live region
+const scopeNote=()=>`<div class="note">Signed in as <strong>${esc(me.name)}</strong> (${ROLE_LABEL[me.role]}). You can see: ${me.loc.map(l=>esc(locOf(l).code)).join(", ")}.${me.role==="AUDITOR"?" This role is read-only.":""}</div>`;
+
+/* ---------- Ledger ---------- */
+let lf={loc:"",status:"ALL",q:"",page:1};
+const PAGE=8;
+function drawLedger(){
+ const all=ledger();
+ let rows=all.filter(r=>(!lf.loc||r.loc===lf.loc)&&(lf.status==="ALL"||r.status===lf.status)&&(!lf.q||(r.invoiceNumber+" "+r.vendor).toLowerCase().includes(lf.q.toLowerCase())));
+ const total=rows.reduce((s,r)=>s+Number(r.amount),0);
+ const pend=state.batches.filter(b=>inScope(b.loc)).flatMap(b=>b.rows).filter(r=>r.status==="PENDING").length;
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE));if(lf.page>pages)lf.page=pages;
+ const slice=rows.slice((lf.page-1)*PAGE,lf.page*PAGE);
+ $("#pane").innerHTML=`${scopeNote()}
+ <div class="stats"><div class="stat"><b>${all.length}</b><span>Approved invoices in scope</span></div><div class="stat"><b>${money(all.reduce((s,r)=>s+Number(r.amount),0))}</b><span>Total approved</span></div><div class="stat"><b>${pend}</b><span>Awaiting review</span></div></div>
+ <div class="card"><div class="row between"><div><h2>Invoice ledger</h2><p class="sub">Approved invoices across your locations.</p></div>
+ <div class="row"><input type="text" id="q" placeholder="Search invoice or vendor" value="${esc(lf.q)}" aria-label="Search">
+ <select id="floc" aria-label="Location"><option value="">All locations</option>${me.loc.map(l=>`<option value="${l}" ${lf.loc===l?"selected":""}>${locOf(l).code} — ${esc(locOf(l).name)}</option>`).join("")}</select></div></div>
+ ${rows.length?`<div class="tw"><table><thead><tr><th>Invoice #</th><th>Vendor</th><th>Location</th><th class="num">Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>${slice.map(r=>`<tr><td><strong>${esc(r.invoiceNumber)}</strong></td><td>${esc(r.vendor)}</td><td>${esc(locOf(r.loc).code)}</td><td class="num">${money(r.amount)}</td><td>${esc(r.date)}</td><td><span class="pill ok">Approved</span></td></tr>`).join("")}</tbody></table></div>
+ <div class="pager"><button class="btn ghost sm" id="pp" ${lf.page<=1?"disabled":""}>Previous</button><span>Page ${lf.page} of ${pages} · ${rows.length} invoices · ${money(total)}</span><button class="btn ghost sm" id="pn" ${lf.page>=pages?"disabled":""}>Next</button></div>`:`<p class="empty">No invoices found for these filters.</p>`}
+ <div class="row" style="margin-top:.8rem"><button class="btn ghost sm" id="exp" type="button">Export CSV</button></div></div>`;
+ const applySearch=e=>{if(e.isComposing)return;lf.q=e.target.value;lf.page=1;const pos=e.target.selectionStart;drawLedger();const q=$("#q");q.focus();q.setSelectionRange(pos,pos)}; // wait for IME composition to finish before re-rendering
+ $("#q").oninput=applySearch;$("#q").addEventListener("compositionend",applySearch);
+ $("#floc").onchange=e=>{lf.loc=e.target.value;lf.page=1;ui.keepFocus(drawLedger)};
+ const pp=$("#pp"),pn=$("#pn");if(pp)pp.onclick=()=>{lf.page--;ui.keepFocus(drawLedger)};if(pn)pn.onclick=()=>{lf.page++;ui.keepFocus(drawLedger)};
+ ui.announce(`${rows.length} invoice${rows.length===1?"":"s"} shown, page ${lf.page} of ${pages}`);
+ $("#exp").onclick=()=>{const cell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv=["invoice_number,vendor,location,amount,date,status"].concat(rows.map(r=>[r.invoiceNumber,r.vendor,locOf(r.loc).code,r.amount,r.date,r.status].map(cell).join(","))).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="ledger.csv";a.click();URL.revokeObjectURL(a.href)};
+}
+
+/* ---------- Staging review ---------- */
+function drawStaging(){
+ const items=[];state.batches.forEach(b=>{if(!inScope(b.loc))return;b.rows.forEach((r,i)=>{if(r.status==="PENDING")items.push({b,r,i})})});
+ $("#pane").innerHTML=`${scopeNote()}<div class="card"><h2>Staging review</h2><p class="sub">Imported rows wait here until a reviewer approves them into the ledger. Approval re-checks for duplicates.</p>
+ ${items.length?`<div class="tw"><table><thead><tr><th>Invoice #</th><th>Vendor</th><th>Location</th><th class="num">Amount</th><th>Date</th><th>Batch</th><th>Action</th></tr></thead><tbody>${items.map(({b,r,i})=>`<tr><td><strong>${esc(r.invoiceNumber)}</strong></td><td>${esc(r.vendor)}</td><td>${esc(locOf(b.loc).code)}</td><td class="num">${money(r.amount)}</td><td>${esc(r.date)}</td><td>${esc(b.file)}</td><td>${canWrite()?`<button class="btn sm" data-a="ok" data-b="${esc(b.id)}" data-i="${i}" aria-label="Approve ${esc(r.invoiceNumber)}">Approve</button> <button class="btn danger sm" data-a="no" data-b="${esc(b.id)}" data-i="${i}" aria-label="Reject ${esc(r.invoiceNumber)}">Reject</button>`:`<span class="pill warn">Read-only</span>`}</td></tr>`).join("")}</tbody></table></div>
+ ${canWrite()?`<div class="row" style="margin-top:.8rem"><button class="btn" id="all">Approve all ${items.length} pending</button></div>`:""}`:`<p class="empty">Nothing waiting for review. Upload a CSV to stage new invoices.</p>`}
+ ${flashHtml()}</div>`;
+ $("#pane").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;decide(b.dataset.b,+b.dataset.i,b.dataset.a)};
+ const all=$("#all");if(all)all.onclick=()=>{let ok=0,dup=0;state.batches.forEach(b=>{if(!inScope(b.loc))return;let bo=0,bd=0;b.rows.forEach(r=>{if(r.status!=="PENDING")return;const k=(r.vendor+"|"+r.invoiceNumber).toLowerCase();const exists=state.batches.some(x=>x.rows.some(y=>y!==r&&y.status==="APPROVED"&&(y.vendor+"|"+y.invoiceNumber).toLowerCase()===k));if(exists){dup++;bd++;r.status="REJECTED";r.rejectReason="Duplicate of an approved ledger invoice"}else{r.status="APPROVED";ok++;bo++}});
+   if(bo||bd)state.audit.push({at:stamp(),actor:me.id,action:"INVOICES_APPROVED",detail:`${bo} approved from ${b.file}${bd?`, ${bd} blocked as duplicates`:""}`,loc:b.loc})});
+  save();flash={ok:true,msg:`${ok} invoice${ok===1?"":"s"} approved${dup?`; ${dup} blocked as duplicates`:""}.`};draw()};
+}
+async function decide(bid,i,a){
+ if(!canWrite())return;const b=state.batches.find(x=>x.id===bid);if(!b||!inScope(b.loc))return;const r=b.rows[i];if(!r||r.status!=="PENDING")return;
+ if(a==="ok"){const k=(r.vendor+"|"+r.invoiceNumber).toLowerCase();
+  if(state.batches.some(x=>x.rows.some(y=>y!==r&&y.status==="APPROVED"&&(y.vendor+"|"+y.invoiceNumber).toLowerCase()===k))){flash={ok:false,msg:`${r.invoiceNumber} was blocked: an approved invoice with the same vendor and number already exists.`};return draw()}
+  r.status="APPROVED";state.audit.push({at:stamp(),actor:me.id,action:"INVOICES_APPROVED",detail:`${r.invoiceNumber} approved from ${b.file}`,loc:b.loc});flash={ok:true,msg:`${r.invoiceNumber} approved and posted to the ledger.`};
+ }else{const why=await ui.reason("Reject "+r.invoiceNumber+"?","Reason (optional)",{optional:true});if(why===null)return;r.status="REJECTED";r.rejectReason=(why||"Rejected by reviewer").slice(0,200);state.audit.push({at:stamp(),actor:me.id,action:"INVOICES_REJECTED",detail:`${r.invoiceNumber} rejected — ${r.rejectReason}`,loc:b.loc});flash={ok:true,msg:`${r.invoiceNumber} rejected.`}}
+ save();draw();
+}
+
+/* ---------- Upload ---------- */
+const SAMPLE="invoice_number,vendor_name,vendor_email,amount,date\nPCF-10471,Pacific Crest Foodservice,ap@pacificcrestfood.com,934.50,2026-11-14\nPCF-10458,Pacific Crest Foodservice,ap@pacificcrestfood.com,842.17,2026-10-14\nCRC-5569,Cascade Refrigeration Co.,service@cascaderefrig.com,415.00,11/15/2026\n,Bright Current Utilities,billing@brightcurrent.com,120.00,2026-11-15\nBCU-77033,Bright Current Utilities,billing@brightcurrent.com,-50.00,2026-11-16\nHPP-3398,Harbor Point Packaging,ap@harborpointpack.com,730.25,2026-11-17";
+let uploadLoc=null,draft=SAMPLE;
+/* Returns [{line, cells}] for every non-blank record; `line` counts blank lines too, so error messages match the file. */
+function parseCSV(t){const recs=[];let row=[],cur="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}else if(c==='"')q=true;else if(c===","){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(cur);recs.push(row);row=[];cur=""}else cur+=c}if(cur.length||row.length){row.push(cur);recs.push(row)}return recs.map((cells,i)=>({line:i+1,cells})).filter(r=>r.cells.some(c=>c.trim()))}
+function normDate(s){s=s.trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/),y,mo,d;if(m){y=+m[1];mo=+m[2];d=+m[3]}else if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)){mo=+m[1];d=+m[2];y=+m[3]}else return null;const t=new Date(Date.UTC(y,mo-1,d));if(t.getUTCFullYear()!==y||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return null;return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function drawUpload(){
+ if(!uploadLoc||!me.loc.includes(uploadLoc))uploadLoc=me.loc[0];
+ if(!canWrite()){$("#pane").innerHTML=`${scopeNote()}<div class="card"><h2>Upload CSV</h2><p class="sub">Auditors have read-only access, so uploading is disabled for this role. Sign in as an AP Clerk, Regional Manager, or HQ Admin to try it.</p></div>`;return}
+ $("#pane").innerHTML=`${scopeNote()}<div class="card"><h2>Upload invoices</h2><p class="sub">Choose a CSV file or edit the sample below. Rows are validated and checked for duplicates within the file, then staged for review. The sample includes PCF-10458, which is already in the ledger: it stages, then is blocked when you try to approve it.</p>
+ <div class="row" style="margin-bottom:.7rem"><label for="uloc"><strong>Location</strong></label><select id="uloc">${me.loc.map(l=>`<option value="${l}" ${uploadLoc===l?"selected":""}>${locOf(l).code} — ${esc(locOf(l).name)}</option>`).join("")}</select><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"></div>
+ <div class="drop" id="drop">Drop a .csv here or edit the text below. Columns: invoice_number, vendor_name, vendor_email, amount, date</div>
+ <textarea id="csv" spellcheck="false" aria-label="CSV contents">${esc(draft)}</textarea>
+ <div class="row" style="margin-top:.7rem"><button class="btn" id="go">Validate &amp; stage</button><button class="btn ghost" id="samp">Restore sample</button></div>${flashHtml()}</div>`;
+ $("#uloc").onchange=e=>uploadLoc=e.target.value;
+ $("#csv").oninput=e=>draft=e.target.value;
+ $("#samp").onclick=()=>{draft=SAMPLE;flash=null;drawUpload()};
+ const readFile=f=>{if(!f)return;if(f.size>200000){flash={ok:false,msg:"File too large for the demo (200 KB max)."};return drawUpload()}const fr=new FileReader();fr.onload=()=>{draft=String(fr.result);flash=null;drawUpload()};fr.readAsText(f)};
+ $("#file").onchange=e=>readFile(e.target.files[0]);
+ const d=$("#drop");["dragover","dragenter"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("over")}));["dragleave","drop"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove("over")}));d.addEventListener("drop",e=>readFile(e.dataTransfer.files[0]));
+ $("#go").onclick=()=>{
+  const rows=parseCSV(draft);if(rows.length<2){flash={ok:false,msg:"The file needs a header row and at least one data row."};return drawUpload()}
+  const head=rows[0].cells.map(h=>h.trim().replace(/^﻿/,"").toLowerCase()),need=["invoice_number","vendor_name","amount","date"];const miss=need.filter(n=>!head.includes(n));
+  if(miss.length){flash={ok:false,msg:"Missing required column(s): "+miss.join(", ")};return drawUpload()}
+  const ix=n=>head.indexOf(n);const fails=[],good=[],dups=[];const inFile=new Set(); /* like the real upload: duplicates are detected within the file only (first occurrence wins); duplicates of ledger invoices are caught at approval */
+  rows.slice(1,201).forEach((rec)=>{const c=rec.cells,line=rec.line,num=(c[ix("invoice_number")]||"").trim(),ven=(c[ix("vendor_name")]||"").trim(),em=ix("vendor_email")>=0?(c[ix("vendor_email")]||"").trim():"",amt=(c[ix("amount")]||"").trim(),dt=normDate(c[ix("date")]||"");
+   if(!num)return fails.push({row:line,error:"Missing invoice_number"});if(!ven)return fails.push({row:line,error:"Missing vendor_name"});
+   if(!/^-?\d+(\.\d{1,2})?$/.test(amt.replace(/[$,]/g,"")))return fails.push({row:line,error:"Amount is not a valid number"});
+   const a=Number(amt.replace(/[$,]/g,""));if(a<0)return fails.push({row:line,error:"Negative amounts are not supported (use a credit memo process)"});if(a===0)return fails.push({row:line,error:"Amount must be greater than zero"});
+   if(!dt)return fails.push({row:line,error:`Unrecognized date "${(c[ix("date")]||"").trim()}" (use YYYY-MM-DD or M/D/YYYY)`});
+   if(inFile.has(num)){dups.push(num);return}inFile.add(num);
+   good.push({invoiceNumber:num,vendor:ven,vendorEmail:em,amount:a.toFixed(2),date:dt,status:"PENDING",rejectReason:null})});
+  const file="upload-"+stamp().slice(5,10).replace("-","")+"-"+(state.batches.length+1)+".csv";
+  state.batches.push({id:"bat-"+Date.now(),file,loc:uploadLoc,by:me.id,at:stamp(),fails,dups:dups.length,rows:good});
+  state.audit.push({at:stamp(),actor:me.id,action:"INVOICES_UPLOADED",detail:`${file} — ${good.length} staged, ${fails.length} failed, ${dups.length} duplicate`,loc:uploadLoc});save();
+  flash={ok:true,msg:`Batch created: ${good.length} staged, ${dups.length} duplicate skipped, ${fails.length} failed validation.${rows.length>201?" Only the first 200 data rows were processed (demo limit).":""}`};tab="batches";draw()};
+}
+
+/* ---------- Batches ---------- */
+function drawBatches(){
+ const bs=state.batches.filter(b=>inScope(b.loc)).slice().reverse();
+ $("#pane").innerHTML=`${scopeNote()}${flashHtml()}${bs.map(b=>{const c=s=>b.rows.filter(r=>r.status===s).length;const u=userOf(b.by);return `<div class="card"><div class="row between"><div><h2>${esc(b.file)}</h2><p class="sub">${esc(locOf(b.loc).code)} · uploaded by ${esc(u?u.name:"—")} · ${esc(b.at)}</p></div><div class="row"><span class="pill ok">${c("APPROVED")} approved</span><span class="pill warn">${c("PENDING")} pending</span><span class="pill bad">${c("REJECTED")} rejected</span></div></div>
+ <p class="sub" style="margin:0">Total rows ${b.rows.length+b.fails.length+(Number(b.dups)||0)} = ${b.rows.length} imported + ${b.fails.length} failed${Number(b.dups)?` + ${Number(b.dups)} duplicate`:""}</p>
+ ${b.fails.length?`<div class="tw" style="margin-top:.6rem"><table><thead><tr><th>Row</th><th>Validation error</th></tr></thead><tbody>${b.fails.map(f=>`<tr><td>${esc(f.row)}</td><td>${esc(f.error)}</td></tr>`).join("")}</tbody></table></div>`:""}
+ ${b.rows.filter(r=>r.status==="REJECTED").map(r=>`<p class="sub" style="margin:.5rem 0 0"><span class="pill bad">Rejected</span> ${esc(r.invoiceNumber)} — ${esc(r.rejectReason||"")}</p>`).join("")}</div>`}).join("")||`<div class="card"><p class="empty">No batches in your scope.</p></div>`}`;
+ flash=null;
+}
+
+/* ---------- Audit ---------- */
+function drawAudit(){
+ /* Location scoping applies to the audit trail too. Entries with no location (older saved data) are visible only to all-location roles. */
+ const rows=state.audit.filter(a=>a.loc?inScope(a.loc):me.loc.length===LOCATIONS.length).slice().reverse();
+ $("#pane").innerHTML=`${scopeNote()}<div class="card"><h2>Audit trail</h2><p class="sub">The real app records every upload, approval and rejection server-side; this viewer is demo-only. You see entries for your locations only.</p>
+ <div class="tw"><table><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>${rows.map(a=>{const u=userOf(a.actor);return `<tr><td>${esc(a.at)}</td><td>${esc(u?u.email:a.actor)}</td><td><span class="pill ${a.action.includes("REJECT")?"bad":a.action.includes("APPROVE")?"ok":"role"}">${esc(a.action)}</span></td><td>${esc(a.detail)}</td></tr>`}).join("")}</tbody></table></div></div>`;
+}
+renderLogin();
+</script>
+</body>
+</html>
