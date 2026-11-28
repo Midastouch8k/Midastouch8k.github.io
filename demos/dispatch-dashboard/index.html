@@ -60,7 +60,7 @@
   .blk{border:2px solid transparent;border-radius:10px;padding:.45rem .25rem;text-align:center;cursor:pointer;font-size:.78rem;line-height:1.3;color:var(--ink)}
   .blk b{display:block;font-size:.88rem}.blk:disabled{cursor:not-allowed;opacity:.6}
   /* driver phone view */
-  .phone{max-width:390px;margin:0 auto 1rem;border:8px solid #0f172a;border-radius:28px;background:#fff;overflow:hidden;box-shadow:0 8px 30px rgba(2,6,23,.25)}
+  .lmap{height:300px;border-radius:10px;overflow:hidden;position:relative;z-index:0;background:#e5e7eb}.lpin{width:26px;height:26px;border-radius:50%;background:#2563eb;color:#fff;border:2px solid #fff;font:700 11px/22px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.lpin.sel{background:#f97316;transform:scale(1.15)}.lpin.fail{background:#dc2626}.lstation{background:#0f172a;color:#fff;font:700 10px/20px system-ui,sans-serif;text-align:center;border-radius:4px}.lfrom{width:14px;height:14px;border-radius:50%;background:#0f172a;border:3px solid #fff;box-shadow:0 0 0 2px #0f172a}.phone{max-width:390px;margin:0 auto 1rem;border:8px solid #0f172a;border-radius:28px;background:#fff;overflow:hidden;box-shadow:0 8px 30px rgba(2,6,23,.25)}
   .ph-top{background:#0f172a;color:#fff;padding:.7rem .9rem;font-size:.85rem;display:flex;justify-content:space-between;gap:.5rem}
   .ph-body{padding:.9rem}.ph-body h3{font-size:1.05rem;margin-bottom:.3rem}.ph-body p{font-size:.88rem;margin-bottom:.6rem}
   .step{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem;margin-bottom:.45rem;font-size:.86rem}
@@ -79,6 +79,7 @@
   .ph-scan span:nth-child(1){top:12px;left:12px;border-right:0;border-bottom:0}.ph-scan span:nth-child(2){top:12px;right:12px;border-left:0;border-bottom:0}.ph-scan span:nth-child(3){bottom:12px;left:12px;border-right:0;border-top:0}.ph-scan span:nth-child(4){bottom:12px;right:12px;border-left:0;border-top:0}
   @media (max-width:640px){main{padding:.7rem}.bgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="../shared.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M8 21l5-6 4 3 7-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f172a">
@@ -101,6 +102,7 @@
 </main>
 <footer>Portfolio concept by Michael Tucker · Vanilla JavaScript, no frameworks · Sample data only; scores are illustrative.</footer>
 
+<script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../shared.js"></script>
 <script>
 "use strict";
@@ -202,7 +204,7 @@ function chrome(){
  $("#run").textContent=timer?"Pause":S.sim>=END?"New day":"Start day";
 }
 function view(){({dispatch:vDispatch,builder:vBuilder,checkin:vCheckin,live:vLive,score:vScore,app:vApp,exc:vExc})[tab]();drawFlash()}
-function draw(){ui.keepFocus(()=>{chrome();view()})} // re-render, then restore keyboard focus to the equivalent control
+function draw(){ui.keepFocus(()=>{unmountMap();chrome();view();mountMap()})} // re-render, then restore keyboard focus to the equivalent control
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;flash=null;draw()};
 $("#reset").onclick=async()=>{if(!await ui.confirm("Reset demo?","This returns the station to the start of the day and clears your changes.","Reset"))return;stop();S=seed();save();chkDriver=null;chkDraft={};appDriver=null;stopSt={scan:false,p:[false,false,false],msg:"",retry:false};phScr="home";phTab="todo";phResult=null;flash=null;tab="dispatch";draw()};
 
@@ -231,7 +233,7 @@ function vDispatch(){
   <td>${blocked?`<button class="btn sm" data-swap="${r.id}" aria-label="Hand route ${r.id} to a standby driver">Use standby</button>`:r.state==="dispatched"?`<button class="btn ghost sm" data-recall="${r.id}" aria-label="Undo dispatch of route ${r.id}">Undo dispatch</button>`:!locked&&r.driver?(r.offered?`<button class="btn sm" data-d="${r.id}" aria-label="Dispatch route ${r.id}">Dispatch</button>`:`<button class="btn sm" data-send="${r.id}" aria-label="Send route ${r.id} to ${esc(drv(r.driver).name)}">Send route</button>`):""}</td></tr>`}).join("")}
  </tbody></table></div></div>
  <div class="card"><h2>How this demo simplifies a real station</h2><p class="sub" style="margin-bottom:.4rem">This is a concept built with made-up numbers, not a model of any company's operation. Deliberate simplifications:</p>
- <ul style="margin-left:1.1rem;font-size:.88rem;color:var(--muted)"><li>Drivers use their own vehicles, so there is no fleet, no van inspection, and no spare vehicle. The door spot-scan is a station staff member scanning a few sampled parcels per driver to confirm they hold the right ones; how a real station runs it may differ. Photo flags (blurry or dark, missing, or wrong location) and scan misses (not scanned onto the route, at the door, or on return) occur at made-up random rates.</li><li>A manager assigns a driver and then sends the route whenever they choose; it appears as an offer in the driver's phone view. The driver accepts (or declines, and the route goes back to open), then scans parcels onto the route with Scan To Route. A driver ends a route with End Delivery.</li><li>Estimated route time depends on the package count and the roads the route is on (average mph). The formula is made up: about 1.5 minutes per stop plus driving time.</li><li>The phone screens follow the real app's structure (Home, Deliveries with To do / Undeliverable / Successful, Search Parcel, a map), but every name, address and code is made up and the map is a diagram.</li><li>Route boundaries are 24 area blocks on a grid. Real route design uses maps, road networks and many more factors.</li><li>Stops are paced evenly across a 7-hour window from the time the route leaves; there are no breaks, no stem time to the first stop, and no dense or sparse areas.</li><li>Failed attempts are random (about 3.5% of stops). A driver can keep the route open to retry a failed parcel or return it to the station; every failed parcel must be back within 48 hours (the demo only shows the deadline, since it simulates a single day). Simulated drivers retry their failed parcels at the end of the route, and about 35% succeed.</li><li>When a route falls behind, a manager can check in with the driver or send a free, cleared driver to help. The helper decides how many stops to take, and the number they quick-scan (which the manager enters) is what moves to a rescue route. The stop order is set by the driver app, and the demo does not model how.</li><li>Each delivery needs a scan and three photos. In the simulation, about 3% of deliveries get a flagged photo and 2% a missed scan, at random. In the driver app, the photo check flags about 3% of photos at random.</li><li>The driver score (45% first-attempt success, 30% pace, 15% photo compliance, 10% scan compliance) and its tier names are illustrative, not a carrier's formula.</li><li>There are no set start times or waves: each driver leaves when their route is sorted, loaded and released, so the quick demo's routes simply become ready at different times.</li></ul></div>`;
+ <ul style="margin-left:1.1rem;font-size:.88rem;color:var(--muted)"><li>Drivers use their own vehicles, so there is no fleet, no van inspection, and no spare vehicle. The door spot-scan is a station staff member scanning a few sampled parcels per driver to confirm they hold the right ones; how a real station runs it may differ. Photo flags (blurry or dark, missing, or wrong location) and scan misses (not scanned onto the route, at the door, or on return) occur at made-up random rates.</li><li>A manager assigns a driver and then sends the route whenever they choose; it appears as an offer in the driver's phone view. The driver accepts (or declines, and the route goes back to open), then scans parcels onto the route with Scan To Route. A driver ends a route with End Delivery.</li><li>Estimated route time depends on the package count and the roads the route is on (average mph). The formula is made up: about 1.5 minutes per stop plus driving time.</li><li>The phone screens follow the real app's structure (Home, Deliveries with To do / Undeliverable / Successful, Search Parcel, a map), but every name, address and code is made up and the map is a diagram.</li><li>The phone's map is a real street map (OpenStreetMap, via Leaflet) with routes and turn-by-turn steps from the public OSRM routing service, so it needs an internet connection; without it the demo shows straight-line estimates. The stops, addresses and the station are made up and placed on real roads in a sample area, and the Google Maps button opens directions to that made-up point.</li><li>Route boundaries are 24 area blocks on a grid. Real route design uses maps, road networks and many more factors.</li><li>Stops are paced evenly across a 7-hour window from the time the route leaves; there are no breaks, no stem time to the first stop, and no dense or sparse areas.</li><li>Failed attempts are random (about 3.5% of stops). A driver can keep the route open to retry a failed parcel or return it to the station; every failed parcel must be back within 48 hours (the demo only shows the deadline, since it simulates a single day). Simulated drivers retry their failed parcels at the end of the route, and about 35% succeed.</li><li>When a route falls behind, a manager can check in with the driver or send a free, cleared driver to help. The helper decides how many stops to take, and the number they quick-scan (which the manager enters) is what moves to a rescue route. The stop order is set by the driver app, and the demo does not model how.</li><li>Each delivery needs a scan and three photos. In the simulation, about 3% of deliveries get a flagged photo and 2% a missed scan, at random. In the driver app, the photo check flags about 3% of photos at random.</li><li>The driver score (45% first-attempt success, 30% pace, 15% photo compliance, 10% scan compliance) and its tier names are illustrative, not a carrier's formula.</li><li>There are no set start times or waves: each driver leaves when their route is sorted, loaded and released, so the quick demo's routes simply become ready at different times.</li></ul></div>`;
 }
 $("#pane").addEventListener("change",e=>{
  if(e.target.id==="appd"){appDriver=e.target.value;stopSt={scan:false,p:[false,false,false],msg:"",retry:false};phScr="home";phTab="todo";phResult=null;return draw()}
@@ -333,7 +335,7 @@ function vScore(){
 /* Structure follows the screens the owner described for the real driver app: Home (route offers with Accept / Decline, est. time),
    Deliveries (To do / Undeliverable / Successful tabs, stop cards, End Delivery), a stop screen, Search Parcel, a map, and Profile.
    All names, addresses and codes are made up. */
-let phScr="home",phTab="todo",hideDone=true,phQuery="",phResult=null;
+let navN=null,phScr="home",phTab="todo",hideDone=true,phQuery="",phResult=null;
 const NAMES=["A. Rivera","B. Chen","C. Okafor","D. Novak","E. Haddad","F. Silva","G. Park","H. Moreau"];
 const nameOf=(r,n)=>NAMES[(n+rnum(r))%NAMES.length];
 const routeLabel=r=>`1128-DEMO${String(rnum(r)).padStart(3,"0")}-batch${12000+rnum(r)*37}:${"ABCDEFGH"[(rnum(r)-101)%8]}`;
@@ -349,8 +351,8 @@ function vApp(){
 function phone(r){
  const d=drv(r.driver);
  const scr=phScr==="stop"&&!(r.manual&&r.state==="running")?"home":phScr;
- const body=({home:phHome,deliveries:phDeliveries,stop:stopUI,map:phMap,search:phSearch,profile:phProfile})[scr](r);
- const cur=x=>(scr===x||(x==="home"&&(scr==="deliveries"||scr==="stop"||scr==="map")))?' aria-current="true" class="on"':"";
+ const body=({home:phHome,deliveries:phDeliveries,stop:stopUI,map:phMap,nav:phNav,search:phSearch,profile:phProfile})[scr](r);
+ const cur=x=>(scr===x||(x==="home"&&(scr==="deliveries"||scr==="stop"||scr==="map"||scr==="nav")))?' aria-current="true" class="on"':"";
  const note=r.parent?`<div class="alert">Rescue route: you used Quick Scan to take ${r.stops} parcels from ${esc(r.parent)}.</div>`:"";
  return`<div class="phone" role="group" aria-label="Driver phone app"><div class="ph-top"><span>${esc(d.name)}</span><span>${r.id} · ${r.done+r.failed}/${r.stops}</span></div><div class="ph-body">${note}${body}</div><div class="ph-nav" role="group" aria-label="Phone navigation"><button type="button" data-ph="home"${cur("home")}>Home</button><button type="button" data-ph="search"${cur("search")}>Search</button><button type="button" data-ph="profile"${cur("profile")}>Profile</button></div></div>`}
 function phHome(r){
@@ -366,7 +368,7 @@ function phHome(r){
  else if(!r.manual)act=`<p>The simulation is running this route.</p><button type="button" class="btn" data-ph="start">Take over this route</button>`;
  else act=`<button type="button" class="btn" data-ph="deliveries">Continue Delivery</button>`;
  return `<p class="sub" style="margin:0">Welcome back</p><h3>Good morning, ${esc(first)}</h3><div class="ph-card"><span class="pill ok">DELIVERY</span> <strong class="ph-id">${routeLabel(r)}</strong><div class="ph-stats"><div><small>STOPS</small><b>${r.stops}</b></div><div><small>PARCELS</small><b>${r.pk}</b></div><div><small>EST. TIME</small><b>${fmtDur(r.win)}</b></div></div><p class="sub" style="margin:0 0 .5rem;font-size:.76rem">Estimate based on package count and road speed (about ${r.mph} mph on this route).</p>${act}${r.stops>0?`<p style="margin:.6rem 0 0"><button type="button" class="linkbtn" data-ph="map">Map view</button></p>`:""}</div>`}
-function stopCard(r,n,i,label,act){return `<div class="ph-stop"><div class="row between"><strong>${esc(addr(r,n))}</strong><span>1 parcel</span></div><div class="row between"><small>${esc(nameOf(r,n))}</small><small>${barcode(r,n)}</small></div><div class="row between"><small>${i*3} min arrival</small><strong>Stop: ${n}</strong></div>${act==="open"&&i>0?`<small>Up next. The app sets the order.</small>`:`<button type="button" class="btn sm" data-ph="${act}" data-n="${n}" aria-label="${label} stop ${n}">${label}</button>`}</div>`}
+function stopCard(r,n,i,label,act){return `<div class="ph-stop"><div class="row between"><strong>${esc(addr(r,n))}</strong><span>1 parcel</span></div><div class="row between"><small>${esc(nameOf(r,n))}</small><small>${barcode(r,n)}</small></div><div class="row between"><small>${i*3} min arrival</small><strong>Stop: ${n}</strong></div>${act==="open"&&i>0?`<small>Up next. The app sets the order.</small>`:`<span class="row"><button type="button" class="btn ghost sm" data-ph="navto" data-n="${n}" aria-label="Navigate to stop ${n}">Navigate</button><button type="button" class="btn sm" data-ph="${act}" data-n="${n}" aria-label="${label} stop ${n}">${label}</button></span>`}</div>`}
 function phDeliveries(r){
  const att=r.done+r.failed,todo=r.stops-att,und=r.fl.length;
  const tabs=[["todo",`To do (${todo}/${r.stops})`],["undel",`Undeliverable (${und}/${r.stops})`],["done",`Successful (${r.done}/${r.stops})`]];
@@ -375,10 +377,109 @@ function phDeliveries(r){
  else if(phTab==="undel")list=und?r.fl.map(n=>stopCard(r,n,0,"Retry","retry")).join("")+`<p class="sub">Every undeliverable parcel must be back at the station within 48 hours.</p>`:`<p class="empty">No undeliverable parcels.</p>`;
  else list=`<p class="empty">${r.done} stop${r.done===1?"":"s"} delivered${hideDone?" (hidden: Hide delivered packages is on)":""}.</p>`;
  return `<h3 style="font-size:.95rem;margin-bottom:.1rem">Deliveries</h3><p class="sub ph-id" style="margin:0 0 .5rem">${routeLabel(r)}</p><div class="ph-tabs" role="group" aria-label="Delivery lists">${tabs.map(t=>`<button type="button" data-pht="${t[0]}" ${phTab===t[0]?'aria-current="true" class="on"':""}>${t[1]}</button>`).join("")}</div>${list}<div class="row" style="margin-top:.7rem"><button type="button" class="btn ghost sm" data-st="auto">Demo shortcut: finish the next 10 stops</button></div><button type="button" class="btn" style="width:100%;margin-top:.7rem" data-ph="end">End Delivery</button>`}
+/* ---------- Real map and navigation ----------
+   Stops are made-up, but they sit on a real street map (OpenStreetMap tiles through Leaflet, vendored in ../vendor/leaflet).
+   Routes and turn-by-turn steps come from the public OSRM demo server; if it can't be reached the demo falls back to straight-line estimates. */
+const STATION_GEO={lat:33.78,lng:-84.39},MAP_H=240,MI_PER_M=.000621371;
+const M_LAT=1/111320,M_LNG=lat=>1/(111320*Math.cos(lat*Math.PI/180));
+const SNAP={},ROUTE_CACHE=new Map();let lmap=null,mapTok=0;
+function stopPos(r,n){
+ const bs=S.blocks.filter(b=>b.route===r.id),nb=Math.max(1,bs.length);let acc=0,k=0,j=n-1,cnt=r.stops;
+ if(bs.length){k=bs.length-1;cnt=bs[k].stops;j=Math.min(cnt,Math.max(1,n-bs.slice(0,k).reduce((t,x)=>t+x.stops,0)))-1;
+  for(let i=0;i<bs.length;i++){if(n<=acc+bs[i].stops){k=i;cnt=bs[i].stops;j=n-acc-1;break}acc+=bs[i].stops}}
+ const W=340/nb,w=W-8,x0=10+k*W,cols=Math.max(1,Math.ceil(Math.sqrt(Math.max(1,cnt)*w/MAP_H))),rows=Math.max(1,Math.ceil(Math.max(1,cnt)/cols));
+ const row=Math.floor(j/cols);let c=j%cols;if(row%2)c=cols-1-c;
+ return{x:x0+(c+.5)*w/cols,y:14+(row+.5)*MAP_H/rows}}
+/* Each route gets its own area on the map; the abstract block layout above is stretched over it. */
+function stopGeo(r,n){
+ if(n==="station")return STATION_GEO;
+ const sn=SNAP[r.id+":"+n];if(sn)return sn;
+ const base=r.parent?(S.routes.find(x=>x.id===r.parent)||r):r,i=Math.max(0,(+base.id.slice(2)-101))%8,col=i%4,row=Math.floor(i/4);
+ const q=stopPos(r,n),e0=(col-2)*1300+50,nTop=row===0?1000:-100;
+ const east=e0+(q.x-10)/340*1200,north=nTop-(q.y-14)/240*900;
+ return{lat:+(STATION_GEO.lat+north*M_LAT).toFixed(6),lng:+(STATION_GEO.lng+east*M_LNG(STATION_GEO.lat)).toFixed(6)}}
+const stopState=(r,n)=>r.fl.includes(n)?"fail":n<=r.done+r.failed?"done":"todo";
+const miles=m=>m.toFixed(2)+" mi";
+const hav=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function legFrom(r,n){const att=r.done+r.failed;return n>att+1?{g:stopGeo(r,n-1),label:"stop "+(n-1)}:att>0?{g:stopGeo(r,att),label:"stop "+att}:{g:STATION_GEO,label:"the station"}}
+function legInfo(r,n){const f=legFrom(r,n),g=stopGeo(r,n),dist=Math.max(.02,hav(f.g,g)*1.3*MI_PER_M);return{from:f.label,fromG:f.g,g,dist,eta:Math.max(1,Math.round(dist/r.mph*60)),est:true}}
+async function osrm(pts){
+ const url="https://router.project-osrm.org/route/v1/driving/"+pts.map(c=>c.lng.toFixed(5)+","+c.lat.toFixed(5)).join(";")+"?overview=full&geometries=geojson&steps=true";
+ if(ROUTE_CACHE.has(url))return ROUTE_CACHE.get(url);
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+ try{const res=await fetch(url,{signal:ac.signal});const j=await res.json();if(j.code!=="Ok"||!j.routes||!j.routes[0])throw new Error("no route");const out={route:j.routes[0],waypoints:j.waypoints||[]};ROUTE_CACHE.set(url,out);return out}
+ finally{clearTimeout(t)}}
+const BEAR=b=>["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round((b||0)/45)%8];
+function stepText(st){
+ const m=st.maneuver||{},nm=st.name||"the road",mod=m.modifier||"",len=" for "+miles(st.distance*MI_PER_M);
+ if(m.type==="depart")return "Head "+BEAR(m.bearing_after)+" on "+nm+len;
+ if(m.type==="arrive")return "Arrive at your stop"+(mod&&mod!=="straight"?" (on the "+mod+")":"");
+ if(m.type==="turn"||m.type==="end of road")return (mod==="straight"?"Continue straight onto ":"Turn "+mod+" onto ")+nm+len;
+ if(m.type==="fork")return "Keep "+(mod||"straight")+" onto "+nm+len;
+ if(m.type==="merge")return "Merge onto "+nm+len;
+ if(m.type==="roundabout"||m.type==="rotary"||m.type==="roundabout turn")return "Take the roundabout onto "+nm+len;
+ return "Continue on "+nm+len}
+const pinIcon=(n,cls)=>L.divIcon({className:"",html:`<div class="lpin ${cls||""}">${n}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
+function gmaps(g){return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+g.lat+","+g.lng}
+function unmountMap(){if(lmap){lmap.remove();lmap=null}mapTok++}
+function mountMap(){
+ const el=document.getElementById("lmap");if(!el||tab!=="app")return;
+ const r=S.routes.find(x=>x.driver===appDriver);if(!r)return;
+ if(typeof L==="undefined"){el.innerHTML='<p class="empty" style="padding:1rem">The map library did not load. Check your connection and reload.</p>';return}
+ const tok=++mapTok,att=r.done+r.failed;
+ lmap=L.map(el,{preferCanvas:true,zoomControl:true,attributionControl:true});
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(lmap);
+ const stat=document.getElementById("mapstat"),setStat=t=>{if(stat&&tok===mapTok)stat.textContent=t};
+ if(phScr!=="nav")L.marker([STATION_GEO.lat,STATION_GEO.lng],{icon:L.divIcon({className:"",html:'<div class="lstation">Station</div>',iconSize:[56,20],iconAnchor:[28,10]}),keyboard:false}).addTo(lmap);
+ const go=n=>{navN=n;phScr="nav";draw()};
+ if(phScr==="nav"&&navN){
+  const n=navN,e=legInfo(r,n),g=e.g;
+  L.marker([e.fromG.lat,e.fromG.lng],{icon:L.divIcon({className:"",html:'<div class="lfrom"></div>',iconSize:[14,14],iconAnchor:[7,7]}),keyboard:false}).addTo(lmap);
+  const dest=L.marker([g.lat,g.lng],{icon:pinIcon(n,"sel"),keyboard:false}).addTo(lmap);
+  lmap.fitBounds([[e.fromG.lat,e.fromG.lng],[g.lat,g.lng]],{padding:[30,30],maxZoom:17});
+  osrm([e.fromG,g]).then(o=>{if(tok!==mapTok)return;
+   const line=o.route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(line,{color:"#f97316",weight:5,opacity:.9}).addTo(lmap);lmap.fitBounds(line,{padding:[30,30],maxZoom:17});
+   const w=o.waypoints[1];if(w&&w.location){SNAP[r.id+":"+n]={lat:w.location[1],lng:w.location[0]};dest.setLatLng([w.location[1],w.location[0]])}
+   const mi=o.route.distance*MI_PER_M,eta=Math.max(1,Math.round(mi/r.mph*60));
+   const set=(id,t)=>{const x=document.getElementById(id);if(x)x.textContent=t};set("nvd",miles(mi));set("nve",eta+" min");
+   const ol=document.getElementById("navsteps");if(ol)ol.innerHTML=o.route.legs[0].steps.filter(st=>st.distance>=8||(st.maneuver&&st.maneuver.type==="arrive")).map(st=>"<li>"+esc(stepText(st))+"</li>").join("");
+   const a=document.getElementById("gmlink");if(a)a.href=gmaps(SNAP[r.id+":"+n]||g);
+   setStat("Directions from OpenStreetMap data (OSRM). Pin locations are made up.")}).catch(()=>{if(tok!==mapTok)return;
+   L.polyline([[e.fromG.lat,e.fromG.lng],[g.lat,g.lng]],{color:"#f97316",weight:4,dashArray:"6 6"}).addTo(lmap);
+   const ol=document.getElementById("navsteps");if(ol)ol.innerHTML="<li>Head toward "+esc(addr(r,n))+" (live directions are unavailable right now; this is a straight-line estimate)</li>";
+   setStat("Live routing is unavailable, showing a straight line.")});
+  return}
+ /* Map view: every stop as a dot, the next 8 as numbered pins */
+ const ns=[];for(let i=1;i<=Math.min(8,r.stops-att);i++)ns.push(att+i);
+ const bounds=[];
+ const markers={};
+ for(let n=1;n<=r.stops;n++){const g=stopGeo(r,n);bounds.push([g.lat,g.lng]);if(ns.includes(n))continue;
+  const st=stopState(r,n);L.circleMarker([g.lat,g.lng],{radius:4,weight:1,color:"#fff",fillColor:st==="done"?"#16a34a":st==="fail"?"#dc2626":"#64748b",fillOpacity:1}).on("click",()=>go(n)).addTo(lmap)}
+ ns.forEach(n=>{const g=stopGeo(r,n);markers[n]=L.marker([g.lat,g.lng],{icon:pinIcon(n,stopState(r,n)==="fail"?"fail":""),title:"Stop "+n+": "+addr(r,n)}).on("click",()=>go(n)).addTo(lmap)});
+ if(bounds.length)lmap.fitBounds(bounds,{padding:[20,20]});else lmap.setView([STATION_GEO.lat,STATION_GEO.lng],15);
+ if(ns.length){const start=att>0?stopGeo(r,att):STATION_GEO;
+  osrm([start,...ns.map(n=>stopGeo(r,n))]).then(o=>{if(tok!==mapTok)return;
+   L.polyline(o.route.geometry.coordinates.map(c=>[c[1],c[0]]),{color:"#2563eb",weight:4,opacity:.85}).addTo(lmap);
+   ns.forEach((n,i)=>{const w=o.waypoints[i+1];if(w&&w.location){SNAP[r.id+":"+n]={lat:w.location[1],lng:w.location[0]};markers[n].setLatLng([w.location[1],w.location[0]])}});
+   setStat("Route follows real roads (OpenStreetMap data via OSRM). Stop locations are made up.")}).catch(()=>{if(tok!==mapTok)return;
+   L.polyline([start,...ns.map(n=>stopGeo(r,n))].map(g=>[g.lat,g.lng]),{color:"#2563eb",weight:3,dashArray:"6 6"}).addTo(lmap);setStat("Live routing is unavailable, showing straight lines between stops.")})}}
 function phMap(r){
  const att=r.done+r.failed,ns=[];for(let i=1;i<=Math.min(8,r.stops-att);i++)ns.push(att+i);
- const pts=ns.map(n=>[30+((n*53+rnum(r)*7)%300),30+((n*89+rnum(r)*13)%160)]);
- return `<h3 style="font-size:.95rem">Map view</h3><svg viewBox="0 0 360 220" role="img" aria-label="Route map showing the next ${ns.length} stops in order" style="width:100%;background:#eef3ea;border-radius:10px"><polyline fill="none" stroke="#2563eb" stroke-width="3" points="${pts.map(p=>p.join(",")).join(" ")}"/>${pts.map((p,i)=>`<g><circle cx="${p[0]}" cy="${p[1]}" r="13" fill="#2563eb"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${ns[i]}</text></g>`).join("")}</svg><p class="sub">Made-up positions. The real app draws the optimized route on a street map.</p><button type="button" class="btn ghost sm" data-ph="home">Back</button>`}
+ const rows=[...r.fl,...ns.slice(0,3)].map(n=>{const e=legInfo(r,n);return`<div class="ph-stop"><div class="row between"><strong>Stop ${n} · ${esc(addr(r,n))}</strong>${r.fl.includes(n)?'<span class="pill bad">Undeliverable</span>':""}</div><div class="row between"><small>about ${miles(e.dist)} · ${e.eta} min</small><button type="button" class="btn sm" data-ph="navto" data-n="${n}" aria-label="Navigate to stop ${n}, ${esc(addr(r,n))}">Navigate</button></div></div>`}).join("");
+ return `<h3 style="font-size:.95rem">Map view</h3><div id="lmap" class="lmap" role="region" aria-label="Map of all ${r.stops} stops; the next ${ns.length} are numbered in order"></div>
+ <p class="sub" id="mapstat" aria-live="polite">Loading route…</p>
+ <p class="sub"><span style="color:#2563eb">●</span> next stops &nbsp;<span style="color:#64748b">●</span> to do &nbsp;<span style="color:#16a34a">●</span> delivered &nbsp;<span style="color:#dc2626">●</span> undeliverable. Tap a pin or dot, or press Navigate.</p>
+ ${rows||'<p class="empty">Every stop has been attempted.</p>'}<button type="button" class="btn ghost sm" data-ph="home">Back</button>`}
+function phNav(r){
+ const n=navN;if(!n||n<1||n>r.stops){phScr="map";return phMap(r)}
+ const e=legInfo(r,n),att=r.done+r.failed,isNext=r.fl.includes(n)||n===att+1;
+ return `<button type="button" class="linkbtn" data-ph="map">‹ Back to map</button><h3 style="margin-top:.2rem">Navigate to stop ${n}</h3><p class="sub" style="margin:0">${esc(addr(r,n))} · ${esc(nameOf(r,n))}</p>
+ <div id="lmap" class="lmap" role="region" aria-label="Map showing the route from ${esc(e.from)} to stop ${n}"></div><p class="sub" id="mapstat" aria-live="polite">Finding the route…</p>
+ <div class="ph-stats" style="margin:.5rem 0"><div><small>DISTANCE</small><b id="nvd">about ${miles(e.dist)}</b></div><div><small>ETA</small><b id="nve">${e.eta} min</b></div><div><small>FROM</small><b style="font-size:.8rem">${esc(e.from)}</b></div></div>
+ <ol id="navsteps" style="margin:.2rem 0 .6rem 1.1rem;font-size:.85rem"><li>Calculating directions…</li></ol>
+ <div class="row" style="margin-bottom:.5rem"><a class="btn ghost sm" id="gmlink" href="${gmaps(e.g)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
+ ${isNext?`<button type="button" class="btn" style="width:100%" data-ph="navopen" data-n="${n}">I've arrived: open stop ${n}</button>`:`<p class="sub">This isn't your next stop. The app sets the order: finish stop ${att+1} first. You can still preview the way.</p>`}
+ <p class="sub">The stop's location is made up; the roads and directions are real map data.</p>`}
 /* Search Parcel: scan with the camera (simulated) or type the parcel code */
 function findParcel(r,code){
  const m=/^DM(\d+)-(\d{4})$/i.exec(code.trim());if(!m)return{err:"That doesn't look like a parcel code. Codes look like DM101-0005."};
@@ -398,7 +499,7 @@ function phProfile(r){
 function stopUI(r){
  const t=curTarget(r),n=t.n,b=blockOf(r,n),ready=stopSt.scan&&stopSt.p.every(Boolean);
  const step=(k,label,on,btnLabel,extra)=>`<div class="step ${on?"done":""}"><span>${label}</span><span class="row">${extra||""}<button type="button" class="btn sm ${on?"ghost":""}" data-st="${k}" aria-label="${esc(label)}${on?" (done)":""}">${on?btnLabel[1]:btnLabel[0]}</button></span></div>`;
- return `<button type="button" class="linkbtn" data-ph="deliveries">‹ Back to list</button><p class="sub" style="margin:.3rem 0 0">${t.retry?`Retrying stop ${n} (undeliverable earlier)`:`Stop ${n} of ${r.stops}`} · block ${b?b.id:"—"}</p><h3>${esc(addr(r,n))}</h3><p class="sub">${esc(nameOf(r,n))} · parcel ${barcode(r,n)}</p>
+ return `<div class="row between"><button type="button" class="linkbtn" data-ph="deliveries">‹ Back to list</button><button type="button" class="btn ghost sm" data-ph="navto" data-n="${n}" aria-label="Navigate to stop ${n}">Navigate</button></div><p class="sub" style="margin:.3rem 0 0">${t.retry?`Retrying stop ${n} (undeliverable earlier)`:`Stop ${n} of ${r.stops}`} · block ${b?b.id:"—"}</p><h3>${esc(addr(r,n))}</h3><p class="sub">${esc(nameOf(r,n))} · parcel ${barcode(r,n)}</p>
  ${stopSt.msg?`<div class="alert">${esc(stopSt.msg)}</div>`:""}
  ${step("scan","1. Scan the parcel",stopSt.scan,["Scan","Scanned ✓"])}
  ${step("p0","2. Photo of the parcel",stopSt.p[0],["Take photo","Taken ✓"])}
@@ -415,6 +516,9 @@ $("#pane").addEventListener("click",async e=>{
  const ph=e.target.closest("button[data-ph]");
  if(ph){const a=ph.dataset.ph;
   if(a==="home"||a==="deliveries"||a==="map"||a==="search"||a==="profile"){phScr=a;if(a==="deliveries")resetStop();return draw()}
+  if(a==="navto"){const n=+ph.dataset.n;if(n>=1&&n<=r.stops){navN=n;phScr="nav"}return draw()}
+  if(a==="navopen"){const n=+ph.dataset.n;if(!(r.manual&&r.state==="running")){say(false,"Start the route first (Home, then Start now or Take over this route).");return draw()}
+   if(r.fl.includes(n)){stopSt={scan:false,p:[false,false,false],msg:"",retry:true,n};phScr="stop";say(true,"Arrived at stop "+n+". Scan the parcel and retake the photos.")}else if(n===r.done+r.failed+1){resetStop();phScr="stop";say(true,"Arrived at stop "+n+".")}return draw()}
   if(a==="hide"){hideDone=!hideDone;return draw()}
   if(a==="accept"){if(!r.accepted&&r.stops>0){r.accepted=true;save();say(true,`You accepted ${routeLabel(r)}.`)}return draw()}
   if(a==="decline"){if(r.accepted||r.stops<1)return;const d=drv(r.driver);r.driver=null;r.state="open";r.offered=false;r.accepted=false;r.sorted=false;r.loaded=false;S.exc.push({id:++S.seq,t:"Driver unavailable",route:r.id,note:`${d.name} declined ${r.id}; it needs another driver`,st:"open",at:fmt(S.sim)});save();say(true,`You declined ${routeLabel(r)}. The manager will assign another driver.`);return draw()}
