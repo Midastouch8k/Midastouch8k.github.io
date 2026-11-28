@@ -57,3 +57,7 @@ nav.tabs .badge { background: #b91c1c; }
   .banner, nav.tabs, dialog { display: none !important; }
   body { background: #fff; }
 }
+
+/* Form controls fill their grid cell instead of overflowing it */
+.form input, .form select, .form textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: .55rem .7rem; }
+.form .btn { padding: .6rem 1rem; }
