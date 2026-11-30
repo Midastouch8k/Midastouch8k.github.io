@@ -451,13 +451,13 @@ function stepText(st){
  return "Continue on "+nm+len}
 const pinIcon=(n,cls)=>L.divIcon({className:"",html:`<div class="lpin ${cls||""}">${n}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
 function gmaps(g){return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+g.lat+","+g.lng}
-function unmountMap(){if(lmap){lmap.remove();lmap=null}mapTok++}
+function unmountMap(){mapTok++;if(lmap){const m=lmap;lmap=null;try{m.stop();m.off();m.remove()}catch(e){}}}
 function mountMap(){
  const el=document.getElementById("lmap");if(!el||tab!=="app")return;
  const r=S.routes.find(x=>x.driver===appDriver);if(!r)return;
  if(typeof L==="undefined"){el.innerHTML='<p class="empty" style="padding:1rem">The map library did not load. Check your connection and reload.</p>';return}
  const tok=++mapTok,att=r.done+r.failed;
- lmap=L.map(el,{preferCanvas:true,zoomControl:true,attributionControl:true});
+ lmap=L.map(el,{preferCanvas:false,zoomControl:true,attributionControl:true,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,inertia:false});
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(lmap);
  const stat=document.getElementById("mapstat"),setStat=t=>{if(stat&&tok===mapTok)stat.textContent=t};
  if(phScr!=="nav")L.marker([STATION_GEO.lat,STATION_GEO.lng],{icon:L.divIcon({className:"",html:'<div class="lstation">Station</div>',iconSize:[56,20],iconAnchor:[28,10]}),keyboard:false}).addTo(lmap);
